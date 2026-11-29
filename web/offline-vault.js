@@ -13,9 +13,26 @@ document.addEventListener('click',event=>{
   if(target.origin===location.origin&&target.pathname===location.pathname&&target.hash==='#top'){
     event.preventDefault();
     history.replaceState(null,'','#top');
-    document.getElementById('top')?.scrollIntoView({block:'start',behavior:'smooth'});
+    scrollToIncomeTrackerNav('smooth');
   }
 });
+
+function scrollToIncomeTrackerNav(behavior='auto'){
+  const nav=document.getElementById('top');
+  if(!nav)return;
+  const position=nav.style.position;
+  nav.style.position='static';
+  const top=window.scrollY+nav.getBoundingClientRect().top;
+  nav.style.position=position;
+  window.scrollTo({top,behavior});
+}
+
+// A cross-page click reaches the destination before its sticky navigation has
+// settled. Reapply the #top target after layout so the nav—not the page top—
+// is aligned with the viewport on the first visit too.
+if(location.hash==='#top'&&/^\/income-(tracker|history|spending)\.html$/.test(location.pathname)){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>scrollToIncomeTrackerNav()));
+}
 
 // Income Tracker keeps ISO dates in storage for safe sorting, but presents them
 // in the same month/day/year format as the original Income Manager.
