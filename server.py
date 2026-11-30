@@ -4,7 +4,7 @@ import argparse, json, os, sqlite3, threading, ipaddress, math
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 ROOT=Path(__file__).resolve().parent
 DB=ROOT/'data'/'finance.sqlite3'
 LOCK=threading.RLock()
@@ -22,10 +22,15 @@ def connect():
         c.execute('ALTER TABLE transactions ADD COLUMN quantity INTEGER NOT NULL DEFAULT 1')
     c.execute('CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY,value TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS income_inputs (period TEXT NOT NULL, account TEXT NOT NULL, field TEXT NOT NULL, amount REAL NOT NULL, PRIMARY KEY (period,account,field))')
-    c.execute('CREATE TABLE IF NOT EXISTS income_tracker_entries (id TEXT PRIMARY KEY, category TEXT NOT NULL, description TEXT NOT NULL, amount REAL NOT NULL, date TEXT NOT NULL, tag TEXT NOT NULL DEFAULT \'\')')
+    c.execute('CREATE TABLE IF NOT EXISTS income_tracker_entries (id TEXT PRIMARY KEY, category TEXT NOT NULL, description TEXT NOT NULL, amount REAL NOT NULL, date TEXT NOT NULL, tag TEXT NOT NULL DEFAULT \'\', source TEXT NOT NULL DEFAULT \'\')')
     if 'tag' not in {row[1] for row in c.execute('PRAGMA table_info(income_tracker_entries)')}:
         c.execute("ALTER TABLE income_tracker_entries ADD COLUMN tag TEXT NOT NULL DEFAULT ''")
+    if 'source' not in {row[1] for row in c.execute('PRAGMA table_info(income_tracker_entries)')}:
+        c.execute("ALTER TABLE income_tracker_entries ADD COLUMN source TEXT NOT NULL DEFAULT ''")
+    if 'budget_amount' not in {row[1] for row in c.execute('PRAGMA table_info(income_tracker_entries)')}:
+        c.execute('ALTER TABLE income_tracker_entries ADD COLUMN budget_amount REAL')
     c.execute('CREATE TABLE IF NOT EXISTS income_tracker_subscriptions (id TEXT PRIMARY KEY, cadence TEXT NOT NULL, description TEXT NOT NULL, amount REAL NOT NULL, due_date TEXT NOT NULL)')
+    c.execute('CREATE TABLE IF NOT EXISTS net_worth_snapshots (record_date TEXT PRIMARY KEY, values_json TEXT NOT NULL, updated_at TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS trading_workspace_settings (name TEXT PRIMARY KEY, amount REAL NOT NULL, updated_at TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS trading_workspace_adjustments (id INTEGER PRIMARY KEY AUTOINCREMENT, previous_amount REAL NOT NULL, updated_amount REAL NOT NULL, difference REAL NOT NULL, modified_at TEXT NOT NULL)')
     return c
@@ -63,7 +68,7 @@ def validate_income_inputs(data):
     if not isinstance(data,dict) or not isinstance(data.get('period'),str) or not isinstance(data.get('rows'),dict):raise ValueError('Invalid income input data')
     datetime.strptime(data['period'],'%Y-%m')
     if len(data['rows'])>20:raise ValueError('Too many income rows')
-    accounts={'Net Income','GAS','Net checking','Subscription','NET HYSA','RothIRA','Mom','Holiday'}
+    accounts={'Net Income','GAS','Net checking','Subscription','NET HYSA','Gross HYSA','RothIRA','Mom','Holiday','Mellisa bday','Dulce bday','Mom birthday budget','Dad birthday budget','Meghan birthday budget','Julia birthday budget'}
     fields={'planned_first','actual_first','planned_second','actual_second'}
     for account,row in data['rows'].items():
         if account not in accounts or not isinstance(row,dict) or len(row)>len(fields):raise ValueError('Invalid income row')
@@ -75,7 +80,7 @@ def write_income_inputs(c,data):
     c.executemany('INSERT INTO income_inputs(period,account,field,amount) VALUES (?,?,?,?)',[(data['period'],account,field,amount) for account,row in data['rows'].items() for field,amount in row.items()])
 
 def read_income_tracker(c):
-    entries=[dict(zip(('id','category','description','amount','date','tag'),row)) for row in c.execute('SELECT id,category,description,amount,date,tag FROM income_tracker_entries ORDER BY date DESC,id DESC')]
+    entries=[dict(zip(('id','category','description','amount','date','tag','source','budget_amount'),row)) for row in c.execute('SELECT id,category,description,amount,date,tag,source,budget_amount FROM income_tracker_entries ORDER BY date DESC,id DESC')]
     for entry in entries:
         if entry['category']=='Spent' and not entry['tag'] and ('gas' in entry['description'].lower() or 'fuel' in entry['description'].lower()):
             entry['tag']='Gas'
@@ -88,14 +93,16 @@ def validate_income_tracker(data):
     categories={'WTDC','Gift','Trading Payout','Other','Spent','GasBonus'}
     ids=set(); gas_bonus_months=set()
     for entry in data['entries']:
-        if not isinstance(entry,dict) or not {'id','category','description','amount','date'}<=set(entry)<= {'id','category','description','amount','date','tag'}:raise ValueError('Invalid income entry')
+        if not isinstance(entry,dict) or not {'id','category','description','amount','date'}<=set(entry)<= {'id','category','description','amount','date','tag','source','budget_amount'}:raise ValueError('Invalid income entry')
         if not isinstance(entry['id'],str) or not entry['id'] or len(entry['id'])>80 or entry['id'] in ids:raise ValueError('Invalid income entry ID')
         ids.add(entry['id'])
         if entry['category'] not in categories or not isinstance(entry['description'],str) or len(entry['description'])>200:raise ValueError('Invalid income entry details')
         if entry['category']=='Spent' and not entry.get('tag','') and ('gas' in entry['description'].lower() or 'fuel' in entry['description'].lower()):entry['tag']='Gas'
         if entry.get('tag','') not in {'','Mom','Day Trading','Gas'}:raise ValueError('Invalid income entry tag')
+        if not isinstance(entry.get('source',''),str) or len(entry.get('source',''))>80:raise ValueError('Invalid payment source')
         if entry['category']=='Spent' and not entry['description'].strip():raise ValueError('A spending description is required')
         if not isinstance(entry['amount'],(int,float)) or not 0<=float(entry['amount'])<1e9:raise ValueError('Invalid income entry amount')
+        if entry.get('budget_amount') is not None and (not isinstance(entry['budget_amount'],(int,float)) or not 0<=float(entry['budget_amount'])<1e9):raise ValueError('Invalid budget amount')
         if not isinstance(entry['date'],str) or len(entry['date'])!=10:raise ValueError('Invalid income entry date')
         datetime.strptime(entry['date'],'%Y-%m-%d')
         if entry['category']=='GasBonus':
@@ -115,8 +122,24 @@ def validate_income_tracker(data):
 def write_income_tracker(c,data):
     c.execute('DELETE FROM income_tracker_entries')
     c.execute('DELETE FROM income_tracker_subscriptions')
-    c.executemany('INSERT INTO income_tracker_entries(id,category,description,amount,date,tag) VALUES (?,?,?,?,?,?)',[(x['id'],x['category'],x['description'],x['amount'],x['date'],x.get('tag','')) for x in data['entries']])
+    c.executemany('INSERT INTO income_tracker_entries(id,category,description,amount,date,tag,source,budget_amount) VALUES (?,?,?,?,?,?,?,?)',[(x['id'],x['category'],x['description'],x['amount'],x['date'],x.get('tag',''),x.get('source',''),x.get('budget_amount')) for x in data['entries']])
     c.executemany('INSERT INTO income_tracker_subscriptions(id,cadence,description,amount,due_date) VALUES (?,?,?,?,?)',[(x['id'],x['cadence'],x['description'],x['amount'],x['due_date']) for x in data['subscriptions']])
+
+NET_WORTH_ACCOUNTS={'boa_checking','amex_checking','hysa','rothira','brokerage','webull_day_trading','net_worth'}
+NET_WORTH_FIELDS={'cash','cash_invested','appreciation','total_evaluation'}
+def read_net_worth(c,record_date=None):
+    row=c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots WHERE record_date=?',(record_date,)).fetchone() if record_date else c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots ORDER BY record_date DESC LIMIT 1').fetchone()
+    return {'snapshot':None} if not row else {'snapshot':{'date':row[0],'values':json.loads(row[1]),'updated_at':row[2]}}
+def validate_net_worth(data):
+    if not isinstance(data,dict) or set(data)!={'date','values'} or not isinstance(data['date'],str) or not isinstance(data['values'],dict):raise ValueError('Invalid net worth snapshot')
+    datetime.strptime(data['date'],'%Y-%m-%d')
+    if set(data['values'])-NET_WORTH_ACCOUNTS:raise ValueError('Invalid net worth account')
+    for account,values in data['values'].items():
+        if not isinstance(values,dict) or set(values)-NET_WORTH_FIELDS:raise ValueError('Invalid net worth value')
+        for value in values.values():
+            if value is not None and (not isinstance(value,(int,float)) or not -1e9<float(value)<1e9):raise ValueError('Invalid net worth amount')
+def write_net_worth(c,data):
+    c.execute('INSERT INTO net_worth_snapshots(record_date,values_json,updated_at) VALUES (?,?,?) ON CONFLICT(record_date) DO UPDATE SET values_json=excluded.values_json,updated_at=excluded.updated_at',(data['date'],json.dumps(data['values'],separators=(',',':')),now()))
 
 def workspace_state(c):
     row=c.execute("SELECT amount,updated_at FROM trading_workspace_settings WHERE name='hysa_deposit'").fetchone()
@@ -188,6 +211,11 @@ class Handler(SimpleHTTPRequestHandler):
         if urlsplit(self.path).path=='/api/income-tracker':
             with LOCK,connect() as c:data=read_income_tracker(c)
             data['can_edit']=self.loopback();return self.send_json(200,data)
+        if urlsplit(self.path).path=='/api/net-worth':
+            date=parse_qs(urlsplit(self.path).query).get('date',[None])[0]
+            if date:datetime.strptime(date,'%Y-%m-%d')
+            with LOCK,connect() as c:data=read_net_worth(c,date)
+            data['can_edit']=self.loopback();return self.send_json(200,data)
         if urlsplit(self.path).path=='/api/trading-workspace':
             with LOCK,connect() as c:data=workspace_state(c)
             data['can_edit']=self.loopback();return self.send_json(200,data)
@@ -195,7 +223,7 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
     def do_PUT(self):
         path=urlsplit(self.path).path
-        if path not in ('/api/state','/api/income-inputs','/api/income-tracker','/api/trading-workspace','/api/trading-workspace/restore','/api/trading-workspace/history/clear'):return self.send_json(404,{'error':'Not found'})
+        if path not in ('/api/state','/api/income-inputs','/api/income-tracker','/api/net-worth','/api/trading-workspace','/api/trading-workspace/restore','/api/trading-workspace/history/clear'):return self.send_json(404,{'error':'Not found'})
         if not self.loopback():return self.send_json(403,{'error':'Remote access is read-only'})
         try:
             length=int(self.headers.get('Content-Length','0'))
@@ -211,6 +239,11 @@ class Handler(SimpleHTTPRequestHandler):
                 with LOCK,connect() as c:
                     write_income_tracker(c,data)
                     return self.send_json(200,{'updated_at':now()})
+            if path=='/api/net-worth':
+                validate_net_worth(data)
+                with LOCK,connect() as c:
+                    write_net_worth(c,data)
+                    return self.send_json(200,read_net_worth(c))
             if path=='/api/trading-workspace':
                 with LOCK,connect() as c:return self.send_json(200,update_workspace_deposit(c,data.get('amount'),data.get('action')))
             if path=='/api/trading-workspace/restore':
