@@ -6,13 +6,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Personal Finances · Local Finance Dashboard</title>
   <style>
-    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b40;background:#f5f7fa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0}.shell{max-width:1120px;margin:auto;padding:32px 20px 64px}.top,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1{margin:0;font-size:28px}h2{margin:0;font-size:18px}.sub,.muted{margin:7px 0 0;color:#64788d;font-size:13px}.pill{font-size:12px;background:#e9eef4;border:1px solid #d9e2eb;padding:8px 12px;border-radius:20px}.workspace-tabs{display:flex;gap:4px;margin-bottom:22px;padding:5px;background:#e8edf2;border-radius:11px;width:max-content;max-width:100%;overflow:auto}.workspace-tabs a{white-space:nowrap;text-decoration:none;color:#536e86;font-size:13px;font-weight:700;padding:9px 13px;border-radius:7px}.workspace-tabs a:hover,.workspace-tabs a:focus{color:#1e5a94;outline:none}.workspace-tabs a[aria-current=page]{background:#fff;color:#1e5a94;box-shadow:0 1px 3px rgba(23,43,64,.16)}.app-nav{position:sticky;top:0;z-index:10;display:flex;gap:4px;overflow-x:auto;margin:18px 0 22px;padding:8px;background:rgba(245,247,250,.94);border:1px solid #e0e6ed;border-radius:10px;backdrop-filter:blur(10px)}.app-nav a{white-space:nowrap;text-decoration:none;color:#536e86;font-size:13px;font-weight:650;padding:8px 11px;border-radius:7px}.app-nav a:hover,.app-nav a:focus{background:#e8f0f8;color:#1e5a94;outline:none}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}.card,.panel{background:#fff;border:1px solid #e0e6ed;border-radius:12px;padding:20px}.label{color:#64788d;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.metric{margin-top:8px;font-size:27px;font-weight:760;font-variant-numeric:tabular-nums}.positive{color:#15805b}.negative{color:#c34350}.panel{margin-top:16px;scroll-margin-top:76px}.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}form{display:grid;grid-template-columns:1.2fr .75fr .9fr .8fr auto;gap:10px;margin-top:16px}input,select,button{font:inherit}input,select{width:100%;border:1px solid #cdd9e5;border-radius:8px;padding:10px;color:#172b40;background:#fff}button{cursor:pointer;border:1px solid #1e5a94;border-radius:8px;padding:10px 13px;background:#1e5a94;color:#fff;font-weight:700}button:hover{background:#174a7b}button:disabled{cursor:not-allowed;opacity:.55}.secondary{background:#fff;color:#294761;border-color:#cdd9e5}.secondary:hover{background:#f2f7fb}.danger{color:#a23240;border-color:#efc5ca}.danger:hover{background:#fff1f2;border-color:#e7a5ae}.budget-list{display:grid;gap:14px;margin-top:18px}.budget-row{display:grid;grid-template-columns:135px 1fr 96px;align-items:center;gap:12px}.bar{height:10px;border-radius:99px;background:#e8edf2;overflow:hidden}.bar span{display:block;height:100%;border-radius:inherit;background:#3b82b6}.bar span.over{background:#c34350}.budget-amount{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#536e86}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #e9edf2}th{color:#64788d;font-size:12px}.right{text-align:right}.delete{padding:5px 8px;font-size:12px;background:#fff;color:#c34350;border-color:#efc5ca}.delete:hover{background:#fff1f2}.empty{color:#64788d;font-size:13px;padding:18px 0}.month{border:1px solid #cdd9e5;border-radius:8px;padding:9px 10px;color:#294761;background:#fff}.month-control{display:flex;align-items:center;gap:8px;color:#536e86;font-size:13px;font-weight:700}.month-control select{width:auto;min-width:125px}.finance-table{max-width:680px}.finance-table th:last-child,.finance-table td:last-child{text-align:right;width:220px}.income-row th,.income-row td{padding-top:17px;font-weight:750;color:#1e5a94}.account-table-caption{margin:6px 0 0;color:#64788d;font-size:13px}.income-action-status{min-height:20px;margin:12px 0 0;color:#15805b;font-size:13px}.income-action-status.error{color:#c34350}.income-action-status button{min-height:auto;margin-left:8px;padding:3px 7px;background:transparent;color:#294761;border-color:#cdd9e5;font-size:12px}.income-table-wrap{overflow-x:auto}.income-input-table{min-width:1040px}.income-input-table th{white-space:normal;vertical-align:bottom}.income-input-table input{width:128px;text-align:right;font-variant-numeric:tabular-nums}.income-input-table td:nth-child(n+3),.income-input-table th:nth-child(n+3){text-align:right}.total-row th,.total-row td{font-weight:800;background:#eef5fc;border-top:2px solid #b8cee2}.confirm-dialog{width:min(calc(100% - 32px),440px);padding:0;border:0;border-radius:14px;box-shadow:0 20px 55px rgba(23,43,64,.28)}.confirm-dialog::backdrop{background:rgba(23,43,64,.5)}.confirm-dialog__content{padding:24px}.confirm-dialog h2{margin:0 0 9px}.confirm-dialog p{margin:0;color:#536e86;line-height:1.5}.confirm-dialog label{display:grid;gap:6px;margin-top:18px;color:#405a72;font-size:.84rem;font-weight:700}.confirm-dialog menu{display:flex;justify-content:flex-end;gap:10px;margin:22px 0 0;padding:0}.confirm-dialog .danger{background:#c34350;color:#fff;border-color:#c34350}.confirm-dialog .danger:hover{background:#a9323e}@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}form{grid-template-columns:1fr 1fr}form button{grid-column:1/-1}.budget-row{grid-template-columns:100px 1fr 82px}}@media(max-width:460px){.shell{padding:20px 12px}.cards{grid-template-columns:1fr}.budget-row{grid-template-columns:88px 1fr}.budget-amount{grid-column:2}.metric{font-size:25px}.month-control{width:100%;justify-content:space-between}.month-control select{min-width:170px}.finance-table th:last-child,.finance-table td:last-child{width:148px}.confirm-dialog menu{flex-direction:column-reverse}.confirm-dialog menu button{width:100%}}
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b40;background:#f5f7fa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0}.shell{max-width:1120px;margin:auto;padding:32px 20px 64px}.top,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1{margin:0;font-size:28px}h2{margin:0;font-size:18px}.sub,.muted{margin:7px 0 0;color:#64788d;font-size:13px}.pill{font-size:12px;background:#e9eef4;border:1px solid #d9e2eb;padding:8px 12px;border-radius:20px}.workspace-tabs{display:flex;gap:4px;margin-bottom:22px;padding:5px;background:#e8edf2;border-radius:11px;width:max-content;max-width:100%;overflow:auto}.workspace-tabs a{white-space:nowrap;text-decoration:none;color:#536e86;font-size:13px;font-weight:700;padding:9px 13px;border-radius:7px}.workspace-tabs a:hover,.workspace-tabs a:focus{color:#1e5a94;outline:none}.workspace-tabs a[aria-current=page]{background:#fff;color:#1e5a94;box-shadow:0 1px 3px rgba(23,43,64,.16)}.app-nav{position:sticky;top:0;z-index:10;display:flex;gap:4px;overflow-x:auto;margin:18px 0 22px;padding:8px;background:rgba(245,247,250,.94);border:1px solid #e0e6ed;border-radius:10px;backdrop-filter:blur(10px)}.app-nav a{white-space:nowrap;text-decoration:none;color:#536e86;font-size:13px;font-weight:650;padding:8px 11px;border-radius:7px}.app-nav a:hover,.app-nav a:focus{background:#e8f0f8;color:#1e5a94;outline:none}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}.card,.panel{background:#fff;border:1px solid #e0e6ed;border-radius:12px;padding:20px}.label{color:#64788d;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.metric{margin-top:8px;font-size:27px;font-weight:760;font-variant-numeric:tabular-nums}.positive{color:#15805b}.negative{color:#c34350}.panel{margin-top:16px;scroll-margin-top:76px}.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}form{display:grid;grid-template-columns:1.2fr .75fr .9fr .8fr auto;gap:10px;margin-top:16px}input,select,button{font:inherit}input,select{width:100%;border:1px solid #cdd9e5;border-radius:8px;padding:10px;color:#172b40;background:#fff}button{cursor:pointer;border:1px solid #1e5a94;border-radius:8px;padding:10px 13px;background:#1e5a94;color:#fff;font-weight:700}button:hover{background:#174a7b}button:disabled{cursor:not-allowed;opacity:.55}.secondary{background:#fff;color:#294761;border-color:#cdd9e5}.secondary:hover{background:#f2f7fb}.danger{color:#a23240;border-color:#efc5ca}.danger:hover{background:#fff1f2;border-color:#e7a5ae}.budget-list{display:grid;gap:14px;margin-top:18px}.budget-row{display:grid;grid-template-columns:135px 1fr 96px;align-items:center;gap:12px}.bar{height:10px;border-radius:99px;background:#e8edf2;overflow:hidden}.bar span{display:block;height:100%;border-radius:inherit;background:#3b82b6}.bar span.over{background:#c34350}.budget-amount{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#536e86}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #e9edf2}th{color:#64788d;font-size:12px}.right{text-align:right}.delete{padding:5px 8px;font-size:12px;background:#fff;color:#c34350;border-color:#efc5ca}.delete:hover{background:#fff1f2}.empty{color:#64788d;font-size:13px;padding:18px 0}.month{border:1px solid #cdd9e5;border-radius:8px;padding:9px 10px;color:#294761;background:#fff}.month-control{display:flex;align-items:center;gap:8px;color:#536e86;font-size:13px;font-weight:700}.month-control select{width:auto;min-width:125px}.finance-table{max-width:680px}.finance-table th:last-child,.finance-table td:last-child{text-align:right;width:220px}.income-row th,.income-row td{padding-top:17px;font-weight:750;color:#1e5a94}.account-table-caption{margin:6px 0 0;color:#64788d;font-size:13px}.income-action-status{min-height:20px;margin:12px 0 0;color:#15805b;font-size:13px}.income-action-status.error{color:#c34350}.income-action-status button{min-height:auto;margin-left:8px;padding:3px 7px;background:transparent;color:#294761;border-color:#cdd9e5;font-size:12px}.income-table-wrap{overflow-x:auto}.income-input-table{min-width:1040px}.income-input-table th{white-space:normal;vertical-align:bottom}.income-input-table input{width:128px;text-align:right;font-variant-numeric:tabular-nums}.income-input-table td:nth-child(n+3),.income-input-table th:nth-child(n+3){text-align:right}.total-row th,.total-row td{font-weight:800;background:#eef5fc;border-top:2px solid #b8cee2}.confirm-dialog{width:min(calc(100% - 32px),440px);padding:0;border:0;border-radius:14px;box-shadow:0 20px 55px rgba(23,43,64,.28)}.confirm-dialog::backdrop{background:rgba(23,43,64,.5)}.confirm-dialog__content{display:block;margin:0;padding:24px}.confirm-dialog h2{margin:0 0 9px}.confirm-dialog p{margin:0;color:#536e86;line-height:1.5}.confirm-dialog label{display:grid;gap:6px;margin-top:18px;color:#405a72;font-size:.84rem;font-weight:700}.confirm-dialog menu{display:flex;justify-content:flex-end;gap:10px;margin:22px 0 0;padding:0}.confirm-dialog .danger{background:#c34350;color:#fff;border-color:#c34350}.confirm-dialog .danger:hover{background:#a9323e}@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}form{grid-template-columns:1fr 1fr}form button{grid-column:1/-1}.budget-row{grid-template-columns:100px 1fr 82px}}@media(max-width:460px){.shell{padding:20px 12px}.cards{grid-template-columns:1fr}.budget-row{grid-template-columns:88px 1fr}.budget-amount{grid-column:2}.metric{font-size:25px}.month-control{width:100%;justify-content:space-between}.month-control select{min-width:170px}.finance-table th:last-child,.finance-table td:last-child{width:148px}.confirm-dialog menu{flex-direction:column-reverse}.confirm-dialog menu button{width:100%}}
   </style>
   <style>
     .finance-table th:nth-child(n+2),.finance-table td:nth-child(n+2){text-align:right}.finance-table th:nth-child(2),.finance-table td:nth-child(2){width:180px}.finance-table th:last-child,.finance-table td:last-child{width:120px}.log-table{max-width:none}.log-table th,.log-table td{text-align:left!important;width:auto!important}.log-table th:last-child,.log-table td:last-child{text-align:right!important}.log-table tfoot th,.log-table tfoot td{font-variant-numeric:tabular-nums}.log-table .summary-credit-row th,.log-table .summary-credit-row td{background:#fff;color:#172b40;font-weight:800}.log-table .summary-credit-row td{font-size:15px;text-align:right!important}.log-table .summary-spacer td{height:18px;padding:0;background:#fff;border-bottom:0}.log-table .summary-row th,.log-table .summary-row td{font-weight:800;background:#fff}.log-table .summary-row td{text-align:right!important}.budget-value{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px}.budget-edit{min-height:0;padding:2px 5px;background:transparent;color:#294761;border-color:#cdd9e5;font-size:12px;line-height:1}.budget-edit:hover{background:#f2f7fb}.net-worth-table{max-width:none}.net-worth-table input{width:112px;text-align:right;font-variant-numeric:tabular-nums}.net-worth-info{position:relative;display:inline-flex;align-items:center;margin-left:4px;color:#536e86;font-size:13px;cursor:help}.net-worth-info__tip{position:absolute;right:0;bottom:calc(100% + 7px);z-index:2;width:190px;padding:8px 10px;border-radius:8px;background:#172b40;color:#fff;font-size:12px;font-weight:500;line-height:1.35;text-align:left;opacity:0;pointer-events:none;transform:translateY(3px);transition:opacity .15s,transform .15s}.net-worth-info:hover .net-worth-info__tip,.net-worth-info:focus .net-worth-info__tip{opacity:1;transform:translateY(0)}.month-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.income-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-self:flex-start;padding:5px;background:#f8fafc;border:1px solid #e0e6ed;border-radius:10px;box-shadow:0 1px 2px rgba(23,43,64,.04)}.income-actions button{min-height:38px;white-space:nowrap}.income-actions .danger{padding-inline:10px;background:transparent;color:#a23240;border-color:transparent}.income-actions .danger:hover{background:#fff1f2;border-color:#efc5ca}.income-actions .danger:disabled{background:transparent;color:#a23240;border-color:transparent}@media(max-width:460px){.finance-table th:nth-child(2),.finance-table td:nth-child(2){width:110px}.finance-table th:last-child,.finance-table td:last-child{width:80px}.income-actions{width:100%;display:grid;grid-template-columns:1fr;padding:6px}.income-actions button{width:100%}.income-actions .danger{border-color:#efc5ca}}
   </style>
   <style>
     .log-table-wrap{overflow-y:hidden}.log-table .summary-credit-row td:not(:last-child){text-align:left!important}.log-table .summary-value-cell{text-align:center!important}.log-table .summary-value{display:inline-block;position:relative}.log-table .negative-amount{color:#c34350!important}.log-table .summary-row--final th,.log-table .summary-row--final td{border-bottom:0}.log-table #budgetSpendingTotal{position:relative;padding-top:30px}.log-table .budget-spending-total-info{position:absolute;top:5px;right:8px;margin:0}.log-table .budget-spending-total-info .net-worth-info__tip{top:auto;bottom:calc(100% + 7px)}
+  </style>
+  <style>
+    .net-worth-table-wrap{overflow:visible}#hysaCalculationTip{right:auto;left:0;width:280px;white-space:pre-line}#hysaCalculationInfo[hidden]{display:none}
   </style>
 </head>
 <body>
@@ -56,7 +59,7 @@
       </table>
     </section>
     <section id="income-input" class="panel" aria-labelledby="incomeTitle">
-      <div class="toolbar"><div><h2 id="incomeTitle">Income input</h2><p id="incomeNote" class="account-table-caption"></p></div><div class="income-actions" role="group" aria-label="Income input actions"><button id="saveIncome" type="button">Save income input</button><button id="removeIncome" class="secondary danger" type="button" disabled>Remove current month…</button></div></div>
+      <div class="toolbar"><div><h2 id="incomeTitle">Income input</h2><p id="incomeNote" class="account-table-caption"></p></div><div class="income-actions" role="group" aria-label="Income input actions"><button id="saveIncome" type="button">Save income input</button><button id="editIncome" class="secondary" type="button" disabled>Edit income input</button><button id="removeIncome" class="secondary danger" type="button" disabled>Remove income input…</button></div></div>
       <div class="income-table-wrap"><table class="income-input-table">
         <thead><tr><th scope="col">Account</th><th scope="col">Category</th><th scope="col">Bi-Weekly Amount<br>(1–15)</th><th scope="col">Actual Bi-Weekly Amount<br>(1–15)</th><th scope="col">Bi-Weekly Amount<br>(16–30)</th><th scope="col">Actual Bi-Weekly Amount<br>(16–30)</th><th id="incomeActualHeading" scope="col">Actual month amount<br>(1–30)</th></tr></thead>
         <tbody id="incomeRows"></tbody>
@@ -80,12 +83,12 @@
       </table></div>
     </section>
     <section id="net-worth" class="panel" aria-labelledby="netWorthTitle">
-      <div class="toolbar"><div><h2 id="netWorthTitle">Net worth</h2><p id="netWorthStatus" class="account-table-caption" role="status"></p></div><div class="income-actions"><label class="month-control" for="netWorthDate">Date <input id="netWorthDate" class="month" type="date"></label><button id="saveNetWorth" type="button">Save snapshot</button></div></div>
-      <div class="income-table-wrap"><table class="finance-table net-worth-table">
+      <div class="toolbar"><div><h2 id="netWorthTitle">Net worth</h2><p id="netWorthStatus" class="account-table-caption" role="status"></p></div><div class="income-actions"><label class="month-control" for="netWorthDate">Date <input id="netWorthDate" class="month" type="date"></label><button id="saveNetWorth" type="button">Save snapshot</button><button id="editNetWorth" class="secondary" type="button" disabled>Edit net worth</button></div></div>
+      <div class="income-table-wrap net-worth-table-wrap"><table class="finance-table net-worth-table">
         <thead><tr><th scope="col">Account</th><th scope="col">Cash</th><th scope="col">Cash invested</th><th scope="col">Appreciation</th><th scope="col">Total evaluation</th></tr></thead>
         <tbody>
-          <tr><th scope="row">AMEX Checking</th><td><input data-net-worth="amex_checking.cash"></td><td>—</td><td>—</td><td><input data-net-worth="amex_checking.total_evaluation"></td></tr>
-          <tr><th scope="row">HYSA</th><td><input data-net-worth="hysa.cash"></td><td>—</td><td>—</td><td><input data-net-worth="hysa.total_evaluation"></td></tr>
+          <tr><th scope="row">AMEX Checking</th><td><input data-net-worth="amex_checking.cash"></td><td>—</td><td>—</td><td><output data-net-worth-total="amex_checking">—</output></td></tr>
+          <tr><th scope="row">HYSA <span id="hysaCalculationInfo" class="net-worth-info" tabindex="0" aria-label="HYSA end-of-month calculation information">ⓘ<span id="hysaCalculationTip" class="net-worth-info__tip" role="tooltip"></span></span></th><td><input data-net-worth="hysa.cash"></td><td>—</td><td>—</td><td><input data-net-worth="hysa.total_evaluation"></td></tr>
           <tr><th scope="row">RothIRA</th><td><input data-net-worth="rothira.cash"></td><td><input data-net-worth="rothira.cash_invested"></td><td><input data-net-worth="rothira.appreciation"></td><td><output data-net-worth-total="rothira">—</output></td></tr>
           <tr><th scope="row">Brokerage</th><td><input data-net-worth="brokerage.cash"></td><td><input data-net-worth="brokerage.cash_invested"></td><td><input data-net-worth="brokerage.appreciation"></td><td><output data-net-worth-total="brokerage">—</output></td></tr>
           <tr><th scope="row">Webull / day trading <span class="net-worth-info" tabindex="0" aria-label="Day Trading total evaluation information">ⓘ<span class="net-worth-info__tip" role="tooltip">Day Trading total evaluation is held in HYSA.</span></span></th><td>—</td><td>—</td><td><output id="dayTradingAppreciation">—</output></td><td><output id="dayTradingEvaluation">—</output></td></tr>
@@ -96,16 +99,16 @@
   </main>
   <dialog id="removeIncomeDialog" class="confirm-dialog" aria-labelledby="removeIncomeTitle">
     <form method="dialog" class="confirm-dialog__content">
-      <h2 id="removeIncomeTitle">Remove saved income input?</h2>
+      <h2 id="removeIncomeTitle">Remove income input?</h2>
       <p id="removeIncomeMessage"></p>
-      <menu><button class="secondary" value="cancel" type="submit">Cancel</button><button class="danger" value="remove" type="submit">Remove saved input</button></menu>
+      <menu><button class="secondary" value="cancel" type="submit">Cancel</button><button class="danger" value="remove" type="submit">Remove income input</button></menu>
     </form>
   </dialog>
   <dialog id="holidayGoalDialog" class="confirm-dialog" aria-labelledby="holidayGoalTitle">
     <form method="dialog" class="confirm-dialog__content">
       <h2 id="holidayGoalTitle">Set your Holiday goal</h2>
       <p>Set one savings goal for the holiday season. You can start recording Holiday amounts from August through November.</p>
-      <label for="holidayGoalAmount">Holiday goal amount<input id="holidayGoalAmount" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="$0.00"></label>
+      <label for="holidayGoalAmount">Holiday goal amount<input id="holidayGoalAmount" type="text" inputmode="decimal" required placeholder="$0.00"></label>
       <menu><button class="secondary" value="skip" type="submit">Skip for this year</button><button value="save" type="submit">Save goal</button></menu>
     </form>
   </dialog>
@@ -115,6 +118,10 @@
     const monthSelect = document.getElementById('monthSelect');
     const yearSelect = document.getElementById('yearSelect');
     const monthDescription = document.getElementById('monthDescription');
+    const saveIncomeButton = document.getElementById('saveIncome');
+    const editIncomeButton = document.getElementById('editIncome');
+    const saveNetWorthButton = document.getElementById('saveNetWorth');
+    const editNetWorthButton = document.getElementById('editNetWorth');
     const removeIncomeButton = document.getElementById('removeIncome');
     const removeIncomeDialog = document.getElementById('removeIncomeDialog');
     const incomeActionStatus = document.getElementById('incomeActionStatus');
@@ -142,6 +149,9 @@
     const defaultNetWorth = { date: '2026-11-20', values: { amex_checking: { cash: 403, total_evaluation: 403 }, hysa: { cash: 10993, total_evaluation: 10256.96 }, rothira: { cash: 2006.09, cash_invested: 961.04, appreciation: 289.68, total_evaluation: 3256.81 }, brokerage: { cash: 5289.65, cash_invested: 422.63, appreciation: 186.63, total_evaluation: 5898.91 }, webull_day_trading: { appreciation: 1270.73 }, net_worth: { total_evaluation: 19815.68 } } };
     let undoRemoval = null;
     let undoRemovalTimer;
+    let incomeInputEditing = false;
+    let netWorthSnapshotLoaded = false;
+    let netWorthEditing = false;
     const currentYear = new Date().getFullYear();
     const years = Array.from({ length: 7 }, (_, index) => currentYear + 2 - index);
     yearSelect.innerHTML = years.map(year => `<option value="${year}">${year}</option>`).join('');
@@ -194,14 +204,14 @@
     function actualMonthAmount(row) {
       const first = row?.actual_first;
       const second = row?.actual_second;
-      const hasFirst = Number.isFinite(Number(first)) && first !== '';
-      const hasSecond = Number.isFinite(Number(second)) && second !== '';
-      return hasFirst || hasSecond ? (hasFirst ? Number(first) : 0) + (hasSecond ? Number(second) : 0) : undefined;
+      const hasFirst = Number.isFinite(parseAmount(first)) && first !== '';
+      const hasSecond = Number.isFinite(parseAmount(second)) && second !== '';
+      return hasFirst || hasSecond ? (hasFirst ? parseAmount(first) : 0) + (hasSecond ? parseAmount(second) : 0) : undefined;
     }
 
     function grossHysaAmount(rows, field) {
-      const values = grossHysaAccounts.map(account => rows[account]?.[field]).filter(value => Number.isFinite(Number(value)) && value !== '');
-      return values.length ? values.reduce((sum, value) => sum + Number(value), 0) : undefined;
+      const values = grossHysaAccounts.map(account => rows[account]?.[field]).filter(value => Number.isFinite(parseAmount(value)) && value !== '');
+      return values.length ? values.reduce((sum, value) => sum + parseAmount(value), 0) : undefined;
     }
 
     function grossHysaActualMonth(rows) {
@@ -217,16 +227,17 @@
         ...(field === 'actual_month'
           ? ['RothIRA', 'Mom', 'Holiday', 'Mellisa bday', 'Dulce bday', 'Mom birthday budget', 'Dad birthday budget', 'Meghan birthday budget', 'Julia birthday budget'].map(account => actualMonthAmount(rows[account]))
           : ['RothIRA', 'Mom', 'Holiday', 'Mellisa bday', 'Dulce bday', 'Mom birthday budget', 'Dad birthday budget', 'Meghan birthday budget', 'Julia birthday budget'].map(account => rows[account]?.[field]))
-      ].filter(value => Number.isFinite(Number(value)) && value !== '');
-      return values.length ? values.reduce((sum, value) => sum + Number(value), 0) : undefined;
+      ].filter(value => Number.isFinite(parseAmount(value)) && value !== '');
+      return values.length ? values.reduce((sum, value) => sum + parseAmount(value), 0) : undefined;
     }
 
     function currentIncomePeriod() {
-      const today = new Date();
+      const month = Number(monthSelect.value);
+      const year = Number(yearSelect.value);
       return {
-        month: today.getMonth(),
-        year: today.getFullYear(),
-        key: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+        month,
+        year,
+        key: `${year}-${String(month + 1).padStart(2, '0')}`
       };
     }
 
@@ -257,6 +268,8 @@
     function updateRemoveButton() {
       const period = currentIncomePeriod().key;
       const hasSavedInput = Object.keys(incomeData[period] || {}).length > 0;
+      saveIncomeButton.disabled = hasSavedInput && !incomeInputEditing;
+      editIncomeButton.disabled = !hasSavedInput || incomeInputEditing;
       removeIncomeButton.disabled = !hasSavedInput;
       removeIncomeButton.title = hasSavedInput ? `Remove saved income input for ${incomePeriodLabel(period)}` : 'No saved income input for this month';
     }
@@ -377,6 +390,11 @@
       return Number.isFinite(Number(value)) && value !== '' ? Number(value) : '';
     }
 
+    function parseAmount(value) {
+      const normalized = String(value ?? '').replaceAll(',', '').trim();
+      return normalized === '' ? NaN : Number(normalized);
+    }
+
     function renderAccounts() {
       const { month, year } = priorPeriod();
       const name = formatMonth(month, year);
@@ -393,12 +411,12 @@
     }
 
     function formatAmount(value) {
-      return Number.isFinite(Number(value)) && value !== '' ? Number(value).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '—';
+      return Number.isFinite(parseAmount(value)) && value !== '' ? parseAmount(value).toLocaleString('en-US', { style: 'currency', currency: 'USD' }) : '—';
     }
 
     function formatIncomePercent(value, income) {
-      return Number.isFinite(Number(value)) && Number(income) > 0
-        ? `${(Number(value) / Number(income) * 100).toFixed(1)}%`
+      return Number.isFinite(parseAmount(value)) && parseAmount(income) > 0
+        ? `${(parseAmount(value) / parseAmount(income) * 100).toFixed(1)}%`
         : '—';
     }
 
@@ -411,9 +429,39 @@
       return match ? `${match[2]}/${match[3]}/${match[1].slice(-2)}` : value;
     }
 
+    function monthNameForOffset(dateValue, offset) {
+      const match = String(dateValue).match(/^(\d{4})-(\d{2})-\d{2}$/);
+      if (!match) return '';
+      const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1 + offset, 1));
+      return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    }
+
+    function monthEndLabel(dateValue) {
+      const match = String(dateValue).match(/^(\d{4})-(\d{2})-\d{2}$/);
+      if (!match) return '';
+      const date = new Date(Date.UTC(Number(match[1]), Number(match[2]), 0));
+      return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    }
+
+    function updateHysaCalculationTip(dateValue) {
+      const match = String(dateValue).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const lastDay = match ? new Date(Date.UTC(Number(match[1]), Number(match[2]), 0)).getUTCDate() : null;
+      const isMonthEnd = Boolean(match && Number(match[3]) === lastDay);
+      document.getElementById('hysaCalculationInfo').hidden = !isMonthEnd;
+      if (!isMonthEnd) return;
+      const currentMonth = monthNameForOffset(dateValue, 0);
+      const twoMonthsPrior = monthNameForOffset(dateValue, -2);
+      const priorMonth = monthNameForOffset(dateValue, -1);
+      const nextMonth = monthNameForOffset(dateValue, 1);
+      document.getElementById('hysaCalculationTip').textContent = currentMonth
+        ? `${monthEndLabel(dateValue)} =\n− Total spent ${twoMonthsPrior}\n− Total spent ${priorMonth}\n− Spending budget ${nextMonth}\n− Gas budget ${nextMonth}`
+        : 'Select a snapshot date to show the HYSA end-of-month calculation.';
+    }
+
     function populateNetWorth(snapshot) {
       const record = snapshot || defaultNetWorth;
       document.getElementById('netWorthDate').value = record.date;
+      updateHysaCalculationTip(record.date);
       document.querySelectorAll('[data-net-worth]').forEach(input => {
         const [account, field] = input.dataset.netWorth.split('.');
         const value = record.values?.[account]?.[field];
@@ -428,24 +476,32 @@
       updateCalculatedNetWorthTotals();
     }
 
+    function updateNetWorthActions() {
+      const valuesAreEditable = !netWorthSnapshotLoaded || netWorthEditing;
+      document.querySelectorAll('[data-net-worth]').forEach(input => { input.readOnly = !valuesAreEditable; });
+      saveNetWorthButton.disabled = netWorthSnapshotLoaded && !netWorthEditing;
+      editNetWorthButton.disabled = !netWorthSnapshotLoaded || netWorthEditing;
+    }
+
     function calculatedNetWorthTotal(account) {
       const values = ['cash', 'cash_invested', 'appreciation'].map(field => document.querySelector(`[data-net-worth="${account}.${field}"]`)?.value.trim() || '');
-      return values.every(value => value === '') ? null : values.reduce((total, value) => total + (Number(value) || 0), 0);
+      return values.every(value => value === '') ? null : values.reduce((total, value) => total + (parseAmount(value) || 0), 0);
     }
 
     function updateCalculatedNetWorthTotals() {
-      ['rothira', 'brokerage'].forEach(account => {
+      ['amex_checking', 'rothira', 'brokerage'].forEach(account => {
         const total = calculatedNetWorthTotal(account);
         document.querySelector(`[data-net-worth-total="${account}"]`).textContent = total === null ? '—' : total.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
       });
-      const value = (account, field) => Number(document.querySelector(`[data-net-worth="${account}.${field}"]`)?.value) || 0;
+      const value = (account, field) => parseAmount(document.querySelector(`[data-net-worth="${account}.${field}"]`)?.value) || 0;
+      const amexCheckingCash = value('amex_checking', 'cash');
       const rothTotal = calculatedNetWorthTotal('rothira') || 0;
       const brokerageTotal = calculatedNetWorthTotal('brokerage') || 0;
       const totals = {
-        cash: value('amex_checking', 'cash') + value('hysa', 'cash') + value('rothira', 'cash') + value('brokerage', 'cash'),
+        cash: amexCheckingCash + value('hysa', 'cash') + value('rothira', 'cash') + value('brokerage', 'cash'),
         cash_invested: value('rothira', 'cash_invested') + value('brokerage', 'cash_invested'),
         appreciation: value('rothira', 'appreciation') + value('brokerage', 'appreciation') + (Number(dayTradingValues.appreciation) || 0),
-        total_evaluation: value('amex_checking', 'total_evaluation') + value('hysa', 'total_evaluation') + rothTotal + brokerageTotal
+        total_evaluation: amexCheckingCash + value('hysa', 'total_evaluation') + rothTotal + brokerageTotal
       };
       document.getElementById('netWorthCash').textContent = displayAmount(totals.cash);
       document.getElementById('netWorthCashInvested').textContent = displayAmount(totals.cash_invested);
@@ -483,8 +539,9 @@
       document.querySelectorAll('[data-net-worth]').forEach(input => {
         const [account, field] = input.dataset.netWorth.split('.');
         const value = input.value.trim();
-        if (value !== '') (values[account] ||= {})[field] = Number(value);
+        if (value !== '') (values[account] ||= {})[field] = parseAmount(value);
       });
+      if (values.amex_checking?.cash !== undefined) values.amex_checking.total_evaluation = values.amex_checking.cash;
       ['rothira', 'brokerage'].forEach(account => {
         const total = calculatedNetWorthTotal(account);
         if (total !== null) (values[account] ||= {}).total_evaluation = total;
@@ -503,13 +560,27 @@
         const snapshot = (await response.json()).snapshot;
         if (snapshot) {
           populateNetWorth(snapshot);
+          netWorthSnapshotLoaded = true;
+          netWorthEditing = false;
+          updateNetWorthActions();
           document.getElementById('netWorthStatus').textContent = `Showing saved snapshot for ${shortDate(snapshot.date)}.`;
         } else if (date) {
           populateNetWorth({ date, values: {} });
+          netWorthSnapshotLoaded = false;
+          netWorthEditing = false;
+          updateNetWorthActions();
           document.getElementById('netWorthStatus').textContent = 'No snapshot saved for this date yet.';
-        } else populateNetWorth();
+        } else {
+          populateNetWorth();
+          netWorthSnapshotLoaded = false;
+          netWorthEditing = false;
+          updateNetWorthActions();
+        }
       } catch {
         populateNetWorth();
+        netWorthSnapshotLoaded = false;
+        netWorthEditing = false;
+        updateNetWorthActions();
         document.getElementById('netWorthStatus').textContent = 'Showing unsaved values. Start the local dashboard server to save snapshots.';
       }
     }
@@ -524,6 +595,9 @@
         const response = await fetch('/api/net-worth', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await response.json();
         if (!response.ok) throw Error(data.error || 'Unable to save net worth');
+        netWorthSnapshotLoaded = true;
+        netWorthEditing = false;
+        updateNetWorthActions();
         document.getElementById('netWorthStatus').textContent = `Saved ${shortDate(payload.date)}. Saving this date again will replace this snapshot.`;
       } catch (error) {
         document.getElementById('netWorthStatus').textContent = error.message;
@@ -531,7 +605,7 @@
     }
 
     function renderBudgetEntries() {
-      const period = `${yearSelect.value}-${String(Number(monthSelect.value) + 1).padStart(2, '0')}`;
+      const period = currentIncomePeriod().key;
       const records = incomeTrackerData.entries
         .filter(entry => entry.category === 'Spent' && entry.date?.slice(0, 7) === period && ['CapitalOne', 'Chase', 'Debit'].includes(entry.source))
         .sort((left, right) => left.date.localeCompare(right.date) || left.description.localeCompare(right.description));
@@ -553,7 +627,7 @@
       const chaseTotal = totalFor(entry => entry.source === 'Chase' ? Number(entry.amount) : null);
       const debitTotal = totalFor(entry => entry.source === 'Debit' ? Number(entry.amount) : null);
       const budgetSpendingTotal = totalFor(budgetEntry);
-      const spendingBudget = readAccounts()['Net checking'];
+      const spendingBudget = actualMonthAmount(incomeData[period]?.['Net checking']);
       const hasSpendingBudget = Number.isFinite(Number(spendingBudget)) && spendingBudget !== '';
       const summaryAmount = value => {
         const number = Number(value);
@@ -628,7 +702,9 @@
     function renderIncomeInput() {
       const { month, year, key } = currentIncomePeriod();
       const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long' });
-      const values = incomeRowsForDisplay({});
+      const hasSavedInput = Object.keys(incomeData[key] || {}).length > 0;
+      const inputsAreEditable = !hasSavedInput || incomeInputEditing;
+      const values = incomeRowsForDisplay(incomeData[key] || {});
       const goal = holidayGoal(year);
       document.getElementById('incomeNote').textContent = `${monthName} ${year}: 1–15 and 16-31${isHolidaySeason(month) && goal !== undefined ? `. Holiday goal: ${formatAmount(goal)}.` : ''}`;
       document.getElementById('incomeActualHeading').innerHTML = `Actual ${monthName} Amount<br>(1–30)`;
@@ -639,7 +715,7 @@
         const isNetIncome = account === 'Net Income';
         const isFixedActualFirst = account === 'GAS' || account === 'Subscription';
         const isFixedActualSecond = account === 'Subscription';
-        return `<tr data-account="${account}"><th scope="row">${account}</th><td>${category}</td>${incomeFields.map(field => field === 'planned_first' || field === 'planned_second' ? `<td data-field="${field}">${formatAmount(row[field])}</td>` : isNetIncome || (isFixedActualFirst && field === 'actual_first') || (isFixedActualSecond && field === 'actual_second') ? `<td data-field="${field}" data-value="${inputValue(row[field])}">${formatAmount(row[field])}</td>` : `<td><input data-account="${account}" data-field="${field}" type="number" min="0" step="0.01" inputmode="decimal" required aria-label="${account} ${field.replaceAll('_', ' ')}" value="${inputValue(row[field])}" placeholder="$0.00"></td>`).join('')}<td data-field="actual_month">${formatAmount(actualMonthAmount(row))}</td></tr>`;
+        return `<tr data-account="${account}"><th scope="row">${account}</th><td>${category}</td>${incomeFields.map(field => field === 'planned_first' || field === 'planned_second' ? `<td data-field="${field}">${formatAmount(row[field])}</td>` : isNetIncome || (isFixedActualFirst && field === 'actual_first') || (isFixedActualSecond && field === 'actual_second') ? `<td data-field="${field}" data-value="${inputValue(row[field])}">${formatAmount(row[field])}</td>` : `<td><input data-account="${account}" data-field="${field}" type="text" inputmode="decimal" required aria-label="${account} ${field.replaceAll('_', ' ')}" value="${inputValue(row[field])}" placeholder="$0.00"${inputsAreEditable ? '' : ' readonly'}></td>`).join('')}<td data-field="actual_month">${formatAmount(actualMonthAmount(row))}</td></tr>`;
       }).join('') + `<tr class="total-row" data-account="Total"><th scope="row">Total</th><td>Gross HYSA + savings and spending categories</td>${incomeFields.map(field => `<td data-field="${field}">${formatAmount(totalAmount(values, field))}</td>`).join('')}<td data-field="actual_month">${formatAmount(totalAmount(values, 'actual_month'))}</td></tr>`;
       document.querySelectorAll('#incomeRows input').forEach(input => input.addEventListener('input', () => {
         const row = input.closest('tr');
@@ -665,7 +741,7 @@
     function inputRows() {
       const rows = {};
       document.querySelectorAll('#incomeRows input').forEach(input => {
-        if (input.value !== '') (rows[input.dataset.account] ||= {})[input.dataset.field] = Number(input.value);
+        if (input.value !== '') (rows[input.dataset.account] ||= {})[input.dataset.field] = parseAmount(input.value);
       });
       const calculatedRows = incomeRowsForDisplay({});
       const calculatedActualFields = {
@@ -701,9 +777,8 @@
       }).then(async response => {
         if (!response.ok) throw new Error('Unable to save');
         await vault.storeJSON('/api/income-inputs', { values: incomeData });
-        const editableInputs = [...document.querySelectorAll('#incomeRows input')];
-        editableInputs.forEach(input => { input.value = ''; });
-        editableInputs.forEach(input => input.dispatchEvent(new Event('input')));
+        incomeInputEditing = false;
+        renderIncomeInput();
         document.getElementById('incomeNote').textContent = `Saved ${monthName} ${year} income input.`;
         updateRemoveButton();
       }).catch(() => { document.getElementById('incomeNote').textContent = 'Unable to save. Check that the local dashboard server is running.'; });
@@ -794,13 +869,25 @@
     window.addEventListener('resize', positionSummaryValues);
     const summaryValueAlignmentObserver = new ResizeObserver(positionSummaryValues);
     ['capitalOneTotal', 'chaseTotal'].forEach(id => summaryValueAlignmentObserver.observe(document.getElementById(id)));
-    document.getElementById('saveIncome').addEventListener('click', saveIncomeInput);
-    document.getElementById('saveNetWorth').addEventListener('click', saveNetWorth);
+    saveIncomeButton.addEventListener('click', saveIncomeInput);
+    editIncomeButton.addEventListener('click', () => {
+      incomeInputEditing = true;
+      renderIncomeInput();
+      updateRemoveButton();
+      document.getElementById('incomeNote').textContent = `Editing ${incomePeriodLabel(currentIncomePeriod().key)} income input.`;
+    });
+    saveNetWorthButton.addEventListener('click', saveNetWorth);
+    editNetWorthButton.addEventListener('click', () => {
+      netWorthEditing = true;
+      updateNetWorthActions();
+      document.getElementById('netWorthStatus').textContent = `Editing ${shortDate(document.getElementById('netWorthDate').value)} net worth snapshot.`;
+    });
+    document.getElementById('netWorthDate').addEventListener('input', event => updateHysaCalculationTip(event.target.value));
     document.getElementById('netWorthDate').addEventListener('change', event => loadNetWorth(event.target.value));
     document.querySelectorAll('[data-net-worth]').forEach(input => input.addEventListener('input', updateCalculatedNetWorthTotals));
     removeIncomeButton.addEventListener('click', () => {
       const period = currentIncomePeriod().key;
-      document.getElementById('removeIncomeMessage').textContent = `This clears the manually entered actual amounts for ${incomePeriodLabel(period)}. Planned values from Income Tracker stay intact.`;
+      document.getElementById('removeIncomeMessage').textContent = `This removes the saved actual amounts for ${incomePeriodLabel(period)}. Planned amounts from Income Tracker stay unchanged.`;
       removeIncomeDialog.showModal();
     });
     removeIncomeDialog.addEventListener('close', () => {
@@ -809,8 +896,8 @@
     holidayGoalDialog.addEventListener('close', () => {
       const { month, year } = currentIncomePeriod();
       if (month !== 7) return;
-      if (holidayGoalDialog.returnValue === 'save' && Number.isFinite(Number(holidayGoalAmount.value)) && holidayGoalAmount.value !== '') {
-        localStorage.setItem(holidayGoalKey(year), String(Number(holidayGoalAmount.value)));
+      if (holidayGoalDialog.returnValue === 'save' && Number.isFinite(parseAmount(holidayGoalAmount.value)) && holidayGoalAmount.value !== '') {
+        localStorage.setItem(holidayGoalKey(year), String(parseAmount(holidayGoalAmount.value)));
       } else {
         localStorage.setItem(holidayGoalKey(year), 'skipped');
       }
