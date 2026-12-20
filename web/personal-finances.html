@@ -174,7 +174,7 @@
             <button id="startBudgetSplit" class="secondary" type="button">Split</button>
           </div>
         </div>
-        <label for="budgetSpendAmount">Amount
+        <label for="budgetSpendAmount"><span id="budgetSpendAmountLabel">Amount</span>
           <span class="budget-share-input"><span aria-hidden="true">$</span><input id="budgetSpendAmount" type="text" inputmode="decimal" autocomplete="off"></span>
         </label>
         <p id="budgetSplitResult" class="budget-dialog__helper" aria-live="polite" hidden></p>
@@ -190,7 +190,7 @@
   </dialog>
   <script type="module">
     import { entryTags, tagAmount, unallocatedAmount } from './expense-tags.js';
-    import { getVault } from './offline-vault.js?v=20261209';
+    import { getVault } from './offline-vault.js?v=20261220d';
     const vault = await getVault();
     const monthSelect = document.getElementById('monthSelect');
     const yearSelect = document.getElementById('yearSelect');
@@ -233,7 +233,7 @@
       9: ['Mellisa bday', 'goal = $25.00']
     };
     const incomeFields = ['planned_first', 'actual_first', 'planned_second', 'actual_second'];
-    const excludedFromAutomaticBudgetTags = ['Mom', 'Day Trading', 'Gas', 'Holiday', "Mother's Day", "Father's Day", 'Dad birthday', 'Meghan birthday', 'Julia birthday', 'Mom birthday', 'Dulce birthday', 'Mellisa birthday'];
+    const excludedFromAutomaticBudgetTags = ['Mom', 'Day Trading', 'Gas', 'Holiday', "Mother's Day", "Father's Day", 'Halloween', 'Dad birthday', 'Meghan birthday', 'Julia birthday', 'Mom birthday', 'Dulce birthday', 'Mellisa birthday'];
     // Statement dates supplied by Capital One. Future cycles fall back to the
     // regular 8th-to-8th schedule until their statement dates are known.
     const capitalOneCycleOverrides = {
@@ -910,9 +910,11 @@
     }
 
     function expenseTagBadges(entry) {
+      const hasEditedSplit = entry.budget_amount != null && entry.budget_amount !== ''
+        || Object.values(entry.tag_allocations || {}).some(amount => Number(amount) > 0);
       return entryTags(entry).map(tag => {
         const resolved = tag === 'Mom' && entry.resolved;
-        return `<span class="entry-tag entry-tag--${escapeHtml(tag.toLowerCase().replace(/\s+/g, '-'))}${resolved ? ' entry-tag--resolved' : ''}">${escapeHtml(tag)}${entry.tag_allocations ? ' ' + formatAmount(tagAmount(entry, tag)) : ''}${resolved ? ' · Resolved' : ''}</span>`;
+        return `<span class="entry-tag entry-tag--${escapeHtml(tag.toLowerCase().replace(/\s+/g, '-'))}${resolved ? ' entry-tag--resolved' : ''}">${escapeHtml(tag)}${hasEditedSplit ? ' ' + formatAmount(tagAmount(entry, tag)) : ''}${resolved ? ' · Resolved' : ''}</span>`;
       }).join('');
     }
 
@@ -1013,12 +1015,27 @@
       });
     }
 
+    function updateSingleTagBudgetShare() {
+      const tag = budgetSpendDialog.dataset.singleTag;
+      if (!tag) return;
+      const purchase = Number(budgetSpendDialog.dataset.entryAmount);
+      const raw = budgetSpendAmount.value.trim().replace(/^\$/, '');
+      const personal = raw === '' ? Number(budgetSpendDialog.dataset.defaultBudgetAmount) : Number(raw);
+      const invalid = !Number.isFinite(personal) || personal < 0 || personal > purchase
+        || Math.abs(personal * 100 - Math.round(personal * 100)) > 0.0001;
+      budgetSpendSave.disabled = invalid;
+      budgetSpendHint.classList.toggle('allocation-over-limit', invalid);
+      budgetSpendHint.textContent = invalid
+        ? 'Enter a spending budget amount between $0.00 and ' + formatAmount(purchase) + ', in dollars and cents.'
+        : (tag === 'Mom' ? 'Mom’s share: ' : tag + ' allocation: ') + formatAmount(tagAmount({ tag, amount: purchase, budget_amount: personal }, tag));
+    }
+
     async function editBudgetAmount(entryId) {
       const entry = incomeTrackerData.entries.find(item => item.id === entryId);
       if (!entry) return;
       const records = budgetRecordsForPeriod(currentIncomePeriod())
         .sort((left, right) => left.date.localeCompare(right.date) || left.description.localeCompare(right.description));
-      const gasBudgetAmounts = gasBudgetSpendingAmounts(records);
+      const gasBudgetAmounts = gasBudgetSpendingAmounts(records.map(record => record.id === entryId && !entry.tag_allocations ? { ...record, budget_amount: null } : record));
       const defaultValue = entryTags(entry).includes('Gas') ? gasBudgetAmounts.get(entry.id) || null
         : !excludedFromAutomaticBudgetTags.includes(entry.tag) ? Number(entry.amount) : null;
       budgetSpendDialog.dataset.entryId = entry.id;
@@ -1039,6 +1056,10 @@
       budgetSpendSave.disabled = false;
       const allocations = document.getElementById('tagAllocationFields');
       const split = Boolean(entry.tag_allocations);
+      const singleTag = !split ? entry.tag || '' : '';
+      budgetSpendDialog.dataset.singleTag = singleTag;
+      budgetSpendDialog.dataset.defaultBudgetAmount = String(defaultValue ?? 0);
+      document.getElementById('budgetSpendAmountLabel').textContent = singleTag ? 'Your spending budget' : 'Amount';
       allocations.hidden = !split;
       document.getElementById('singleBudgetFields').hidden = split;
       allocations.innerHTML = split ? '<h3>Allocate purchase</h3>' + entryTags(entry).map(tag =>
@@ -1082,6 +1103,7 @@
         };
         updateRemaining();
       }
+      if (singleTag) updateSingleTagBudgetShare();
       budgetSpendDialog.showModal();
       requestAnimationFrame(() => (split ? allocations.querySelector('input') : budgetSpendAmount).focus());
     }
@@ -1108,8 +1130,14 @@
         budgetSpendAmount.focus();
         return;
       }
+      const singleTag = !previousAllocations && entry.tag;
+      const personal = cleaned === '' ? 0 : Number(cleaned);
+      if (singleTag && (personal > Number(entry.amount) || Math.abs(personal * 100 - Math.round(personal * 100)) > 0.0001)) {
+        updateSingleTagBudgetShare();
+        return;
+      }
       const previousResolved = entry.resolved;
-      if (previousAllocations && previousAllocations.Mom !== entry.tag_allocations.Mom) entry.resolved = false;
+      if ((previousAllocations && previousAllocations.Mom !== entry.tag_allocations.Mom) || (singleTag === 'Mom' && personal !== (Number(entry.budget_amount) || 0))) entry.resolved = false;
       const previousValue = entry.budget_amount;
       entry.budget_amount = previousAllocations ? unallocatedAmount(entry) : cleaned === '' ? null : Number(cleaned);
       const allocationFields = [...document.querySelectorAll('#tagAllocationFields input')];
@@ -1151,12 +1179,20 @@
 
     function updateIncomeSpendingLabels() {
       const period = currentIncomePeriod().key;
-      for (const tag of ['Mom', 'Holiday']) {
-        const row = document.querySelector(`#incomeRows tr[data-account="${tag}"]`);
+      const accountTags = {
+        GAS: 'Gas', Mom: 'Mom', Holiday: 'Holiday', "Mother's Day": "Mother's Day", "Father's Day": "Father's Day",
+        Halloween: 'Halloween', 'Mellisa bday': 'Mellisa birthday', 'Dulce bday': 'Dulce birthday',
+        'Mom birthday budget': 'Mom birthday', 'Dad birthday budget': 'Dad birthday',
+        'Meghan birthday budget': 'Meghan birthday', 'Julia birthday budget': 'Julia birthday'
+      };
+      for (const [account, tag] of Object.entries(accountTags)) {
+        const row = document.querySelector(`#incomeRows tr[data-account="${account}"]`);
         if (!row) continue;
         const spent = incomeTrackerData.entries.filter(entry => entry.category === 'Spent' && entry.date.slice(0, 7) === period)
           .reduce((sum, entry) => sum + tagAmount(entry, tag), 0);
-        row.children[1].textContent = `spend · ${formatAmount(spent)} spent`;
+        const cell = row.children[1];
+        cell.dataset.baseCategory ??= cell.textContent;
+        cell.textContent = `${cell.dataset.baseCategory} · ${formatAmount(spent)} spent`;
       }
     }
 
@@ -1470,7 +1506,7 @@
         row([excelCell('Itemized spending', 11)]),
         row([excelCell('Description', 27), excelCell(`CapitalOne Due ${formatCycleDate(dueDate)}`, 28), excelCell(`Chase Due ${formatCycleDate(dueDate)}`, 28), excelCell('Debit/Cash', 28), excelCell('Budget spending', 29)]),
         row([excelCell('Budget period', 30), capitalOneCycle.label, chaseCycle.label, `${formatCycleDate(dateKey(year, month, 1))} – ${formatCycleDate(dateKey(year, month + 1, 0))}`, excelCell(`${monthSelect.options[month].text} ${year} budget`, 31)]),
-        ...spendingRecords.map(entry => row([excelCell(entry.description + (entry.tag_allocations ? ' (' + entryTags(entry).map(tag => tag + ' ' + formatAmount(tagAmount(entry, tag))).join(', ') + ')' : ''), 30), entry.source === 'CapitalOne' ? money(Number(entry.amount)) : '', entry.source === 'Chase' ? money(Number(entry.amount)) : '', entry.source === 'Debit' ? money(Number(entry.amount)) : '', excelCell(budgetValue(entry) === '' ? '' : budgetValue(entry), 32)])),
+        ...spendingRecords.map(entry => row([excelCell(entry.description + (entryTags(entry).length ? ' (' + entryTags(entry).map(tag => tag + ' ' + formatAmount(tagAmount(entry, tag))).join(', ') + ')' : ''), 30), entry.source === 'CapitalOne' ? money(Number(entry.amount)) : '', entry.source === 'Chase' ? money(Number(entry.amount)) : '', entry.source === 'Debit' ? money(Number(entry.amount)) : '', excelCell(budgetValue(entry) === '' ? '' : budgetValue(entry), 32)])),
         spendingSummaryRow('Running total credit utilized', [capitalOneTotal, chaseTotal, sum(entry => entry.source === 'Debit' ? entry.amount : 0)], 'top'),
         spendingSummaryRow('Total credit spent', [capitalOneTotal + chaseTotal], 'middle'),
         spendingSummaryRow('Spending budget', [spendingBudget], 'middle'),
@@ -1621,7 +1657,10 @@
       });
     });
     budgetSplitPeople.addEventListener('input', updateSplitStepper);
-    budgetSpendAmount.addEventListener('input', () => { budgetSplitResult.hidden = true; });
+    budgetSpendAmount.addEventListener('input', () => {
+      budgetSplitResult.hidden = true;
+      updateSingleTagBudgetShare();
+    });
     budgetSplitPeople.addEventListener('keydown', event => {
       if (event.key === 'Enter') {
         event.preventDefault();
@@ -1639,6 +1678,7 @@
       }
       const share = Math.round((purchase / people) * 100) / 100;
       budgetSpendAmount.value = share.toFixed(2);
+      updateSingleTagBudgetShare();
       budgetSplitResult.textContent = `Your ${people}-person split is ${share.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}.`;
       budgetSplitResult.hidden = false;
       budgetSpendError.hidden = true;

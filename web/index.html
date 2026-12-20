@@ -26,7 +26,7 @@
 </section>
 <section id="import" class="panel"><h2>Import statements or CSV</h2><label class="drop" for="files"><strong>Select Fidelity PDF statements or compatible CSV files</strong><br><span class="muted">CSV columns: date, account, action, kind, symbol, expiry, strike, amount</span><input id="files" type="file" accept="application/pdf,.pdf,text/csv,.csv" multiple></label><p id="status" class="status muted">Imports are processed locally in your browser, then saved only to your local SQLite database.</p></section>
  </main><button id="clearSelection" class="clear-selection" type="button">Clear selection</button><script type="module">
-import {getVault} from './offline-vault.js?v=20261209';
+import {getVault} from './offline-vault.js?v=20261220d';
 import {downloadExcel} from './excel-export.js';
 const tradingExportButton=Object.assign(document.createElement('button'),{type:'button',textContent:'Export to Excel'});document.querySelector('#overview').append(tradingExportButton);tradingExportButton.addEventListener('click',()=>downloadExcel({filename:'trading-dashboard.xlsx',sheetName:'Transactions',headers:['Date','Account','Symbol','Action','Kind','Expiry','Strike','Quantity','Cash flow','Position P&L'],rows:entries.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(entry=>[entry.date,names[entry.account]||entry.account,entry.symbol||'',entry.action||'',entry.kind||'',entry.expiry||'',entry.strike||'',entry.quantity||'',Number(entry.amount),Number(entry.pnl||0)])}));
 const vault=await getVault();

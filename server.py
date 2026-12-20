@@ -184,8 +184,8 @@ def write_net_worth(c,data):
 def workspace_state(c):
     row=c.execute("SELECT amount,updated_at FROM trading_workspace_settings WHERE name='hysa_deposit'").fetchone()
     history=[dict(zip(('previous_amount','updated_amount','difference','modified_at'),record)) for record in c.execute('SELECT previous_amount,updated_amount,difference,modified_at FROM trading_workspace_adjustments ORDER BY id DESC')]
-    day_trading_expenses=sum(json.loads(allocations).get('Day Trading',0) if allocations else amount if tag=='Day Trading' else 0
-        for amount,tag,allocations in c.execute("SELECT amount,tag,tag_allocations FROM income_tracker_entries WHERE category='Spent'"))
+    day_trading_expenses=sum(json.loads(allocations).get('Day Trading',0) if allocations else max(0,amount-(budget_amount or 0)) if tag=='Day Trading' else 0
+        for amount,tag,allocations,budget_amount in c.execute("SELECT amount,tag,tag_allocations,budget_amount FROM income_tracker_entries WHERE category='Spent'"))
     return {'hysa_deposit_amount':row[0] if row else 0,'updated_at':row[1] if row else None,'adjustment_history':history,'day_trading_expenses':day_trading_expenses}
 
 def validate_workspace_amount(amount):

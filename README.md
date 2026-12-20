@@ -59,6 +59,12 @@ python3 server.py --set-owner-password
 
 The command securely prompts for a password; it never places it in shell history or stores it as readable text. Use at least 14 characters. The phone's private Tailscale dashboard displays a sign-in page until that password is entered. After sign-in, it has the same online editing controls as the Mac dashboard. Changing the password signs out every phone session.
 
+### Enable Face ID for offline dashboard unlock
+
+On an iPhone running iOS 18 or later, open the private HTTPS dashboard in Safari and unlock with the existing offline password. The Face ID setup dialog appears automatically after unlock. Tap **Enable Face ID / passkey**, approve the native passkey prompt, then tap **Finish Face ID setup** and confirm again. Select **Lock dashboard and try Face ID** to verify that **Unlock with Face ID / passkey** works. On subsequent locked dashboard visits, Safari automatically starts the native passkey prompt. If Safari requires interaction or you cancel the prompt, tap **Unlock with Face ID / passkey** or enter your offline password. Open **Settings** in the dashboard tabs to enroll or replace your passkey, or turn automatic Face ID prompting on or off.
+
+The passkey uses WebAuthn's PRF extension to encrypt the existing offline vault key. It can unlock the cached snapshot even without internet access after the dashboard has been cached. The existing offline password remains a recovery option if the passkey becomes unavailable. Use **Replace Face ID passkey** after unlocking with your password if you need to enroll a new passkey. The separate Tailscale owner sign-in still uses its password when the server session expires.
+
 **Important:** iPhone offline support requires a secure HTTPS origin and successful initial load/service-worker installation. Safari may evict cached site data; offline storage is best-effort, not a guaranteed permanent backup. Keep the Mac SQLite database and encrypted backups as the authoritative copies.
 
 ## Data flow and permissions
