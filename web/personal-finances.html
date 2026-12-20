@@ -21,7 +21,24 @@
     .budget-edit{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border-radius:7px}.budget-edit:focus-visible{outline:3px solid rgba(30,90,148,.28);outline-offset:2px}.budget-edit svg{width:14px;height:14px}.budget-dialog{width:min(calc(100% - 32px),470px);padding:0;border:0;border-radius:16px;color:#172b40;background:#fff;box-shadow:0 24px 70px rgba(23,43,64,.3)}.budget-dialog::backdrop{background:rgba(23,43,64,.52);backdrop-filter:blur(2px)}.budget-dialog__content{display:block;margin:0;padding:0}.budget-dialog__header{padding:24px 24px 18px;border-bottom:1px solid #e3ebf2}.budget-dialog__eyebrow{margin:0 0 6px;color:#3974a4;font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.budget-dialog h2{margin:0;font-size:1.25rem}.budget-dialog__merchant{margin:8px 0 0;color:#526b82;font-size:.9rem;line-height:1.4}.budget-dialog__body{padding:20px 24px 24px}.budget-dialog label{display:grid;gap:7px;color:#304c65;font-size:.86rem;font-weight:750}.budget-dialog input{font-size:1.05rem;font-variant-numeric:tabular-nums}.budget-dialog__helper{min-height:20px;margin:8px 0 0;color:#64788d;font-size:.82rem;line-height:1.45}.budget-dialog__error{min-height:20px;margin:8px 0 0;color:#b33443;font-size:.82rem;font-weight:650}.budget-dialog__actions{display:flex;justify-content:flex-end;align-items:center;gap:9px;margin:22px 0 0;padding:0}.budget-dialog__actions button{min-height:40px}@media(max-width:460px){.cycle-reference-toggle{font-size:.72rem}.budget-dialog{width:calc(100% - 24px)}.budget-dialog__header{padding:20px 18px 16px}.budget-dialog__body{padding:18px}.budget-dialog__actions{flex-wrap:wrap}.budget-dialog__actions .secondary{flex:1}}
   </style>
   <style>
-    .budget-split{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:16px}.budget-split button{min-height:38px}.budget-split label{display:grid;gap:6px;min-width:142px;margin:0;color:#304c65;font-size:.78rem;font-weight:750}.budget-split input{min-height:38px;padding:7px 9px}#budgetSplitResult{margin-top:8px}
+    .budget-purchase{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px;color:#526b82;font-size:.86rem}
+    .budget-purchase strong{color:#172b40;font-size:1.15rem;font-variant-numeric:tabular-nums}
+    .budget-split{padding:14px;margin-bottom:18px;border:1px solid #dce6ef;border-radius:12px;background:#f7f9fc}
+    .budget-split h3{margin:0 0 10px;font-size:.95rem}
+    .budget-split label{margin:0 0 6px;font-size:.78rem}
+    .budget-split-controls{display:flex;align-items:center;gap:10px}
+    .budget-people-stepper{display:grid;grid-template-columns:40px minmax(42px,1fr) 40px;flex:1;max-width:210px;border:1px solid #cdd9e5;border-radius:8px;overflow:hidden;background:#fff}
+    .budget-people-stepper button{min-height:42px;padding:0;border:0;border-radius:0;background:#fff;color:#315d83;font-size:1.2rem}
+    .budget-people-stepper button:hover{background:#e8f0f8}
+    .budget-people-stepper input{width:100%;min-width:0;padding:8px 2px;border:0;border-radius:0;text-align:center;appearance:textfield}
+    .budget-people-stepper input::-webkit-inner-spin-button,.budget-people-stepper input::-webkit-outer-spin-button{appearance:none;margin:0}
+    #startBudgetSplit{min-height:44px;flex:1}
+    .budget-share-input{position:relative}
+    .budget-share-input span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#64788d;font-size:1rem}
+    #budgetSpendAmount{padding-left:30px}
+    #budgetSplitResult[hidden],#budgetSpendHint:empty,#budgetSpendError[hidden]{display:none}
+    #budgetSplitResult,.budget-dialog__helper{min-height:0}
+    .budget-dialog__actions{margin-top:18px}
   </style>
   <style>
     .net-worth-table-wrap{overflow:visible}#hysaCalculationTip{right:auto;left:0;width:280px;white-space:pre-line}#hysaCalculationInfo[hidden]{display:none}.net-worth-date-picker{position:relative}.net-worth-date-picker__button{min-width:144px;padding:9px 10px;background:#fff;color:#294761;border-color:#cdd9e5;text-align:left;font-weight:400}.net-worth-date-picker__button:hover{background:#f2f7fb}.net-worth-calendar{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:296px;padding:12px;border:1px solid #c9d7e4;border-radius:12px;background:#fff;box-shadow:0 12px 30px rgba(20,38,58,.2)}.net-worth-calendar[hidden]{display:none}.net-worth-calendar__nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.net-worth-calendar__nav strong{font-size:13px}.net-worth-calendar__nav button{min-height:30px;padding:4px 9px;background:#fff;color:#294761;border-color:#cdd9e5}.net-worth-calendar__weekdays,.net-worth-calendar__days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.net-worth-calendar__weekdays span{padding:4px 0;color:#718397;font-size:10px;font-weight:750;text-align:center}.net-worth-calendar__days button{min-height:32px;padding:3px;border:1px solid transparent;border-radius:6px;background:#fff;color:#294761;font-size:12px;font-weight:600}.net-worth-calendar__days button:hover:not(:disabled){background:#e8f0f8}.net-worth-calendar__days button[aria-current="date"]{border-color:#1e5a94}.net-worth-calendar__days button.is-selected{background:#1e5a94;color:#fff}.net-worth-calendar__days button:disabled{cursor:not-allowed;background:#edf1f4;color:#9aa8b5;opacity:1}.net-worth-calendar__legend{margin:9px 1px 0;color:#64788d;font-size:11px;line-height:1.35}
@@ -134,21 +151,27 @@
   <dialog id="budgetSpendDialog" class="budget-dialog" aria-labelledby="budgetSpendTitle" aria-describedby="budgetSpendMerchant budgetSpendHint">
     <form id="budgetSpendForm" class="budget-dialog__content" novalidate>
       <div class="budget-dialog__header">
-        <p class="budget-dialog__eyebrow">Itemized table</p>
         <h2 id="budgetSpendTitle">Edit budget spending</h2>
         <p id="budgetSpendMerchant" class="budget-dialog__merchant"></p>
       </div>
       <div class="budget-dialog__body">
-        <label for="budgetSpendAmount">Amount to include in this budget period
-          <input id="budgetSpendAmount" type="text" inputmode="decimal" autocomplete="off">
-        </label>
+        <p class="budget-purchase"><span>Original purchase</span><strong id="budgetPurchaseAmount"></strong></p>
         <div class="budget-split" role="group" aria-label="Split this purchase">
-          <button id="startBudgetSplit" class="secondary" type="button">Split amount</button>
-          <label for="budgetSplitPeople">Number of people
-            <input id="budgetSplitPeople" type="number" min="2" step="1" inputmode="numeric" value="2">
-          </label>
+          <h3>Split purchase</h3>
+          <label for="budgetSplitPeople">People (including you)</label>
+          <div class="budget-split-controls">
+            <div class="budget-people-stepper">
+              <button class="secondary" type="button" data-split-step="-1" aria-label="Remove one person">−</button>
+              <input id="budgetSplitPeople" type="number" min="2" step="1" inputmode="numeric" value="2">
+              <button class="secondary" type="button" data-split-step="1" aria-label="Add one person">+</button>
+            </div>
+            <button id="startBudgetSplit" class="secondary" type="button">Split</button>
+          </div>
         </div>
-        <p id="budgetSplitResult" class="budget-dialog__helper" hidden></p>
+        <label for="budgetSpendAmount">Amount
+          <span class="budget-share-input"><span aria-hidden="true">$</span><input id="budgetSpendAmount" type="text" inputmode="decimal" autocomplete="off"></span>
+        </label>
+        <p id="budgetSplitResult" class="budget-dialog__helper" aria-live="polite" hidden></p>
         <p id="budgetSpendHint" class="budget-dialog__helper"></p>
         <p id="budgetSpendError" class="budget-dialog__error" role="alert" hidden></p>
         <menu class="budget-dialog__actions">
@@ -981,9 +1004,11 @@
         : !excludedFromAutomaticBudgetTags.includes(entry.tag) ? Number(entry.amount) : null;
       budgetSpendDialog.dataset.entryId = entry.id;
       budgetSpendDialog.dataset.entryAmount = String(entry.amount);
+      document.getElementById('budgetPurchaseAmount').textContent = Number(entry.amount).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
       budgetSpendMerchant.textContent = `${entry.description} · ${shortDate(entry.date)}`;
       budgetSpendAmount.value = entry.budget_amount ?? '';
       budgetSplitPeople.value = '2';
+      updateSplitStepper();
       budgetSplitResult.hidden = true;
       budgetSplitResult.textContent = '';
       budgetSpendHint.textContent = defaultValue === null
@@ -1477,6 +1502,26 @@
       event.preventDefault();
       const entryId = budgetSpendDialog.dataset.entryId;
       if (entryId) saveBudgetAmount(entryId, budgetSpendAmount.value);
+    });
+    function updateSplitStepper() {
+      const people = Number(budgetSplitPeople.value);
+      budgetSpendDialog.querySelector('[data-split-step="-1"]').disabled = people <= 2;
+      budgetSplitResult.hidden = true;
+    }
+    budgetSpendDialog.querySelectorAll('[data-split-step]').forEach(button => {
+      button.addEventListener('click', () => {
+        const people = Math.max(2, Math.trunc(Number(budgetSplitPeople.value)) || 2);
+        budgetSplitPeople.value = String(Math.max(2, people + Number(button.dataset.splitStep)));
+        updateSplitStepper();
+      });
+    });
+    budgetSplitPeople.addEventListener('input', updateSplitStepper);
+    budgetSpendAmount.addEventListener('input', () => { budgetSplitResult.hidden = true; });
+    budgetSplitPeople.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        startBudgetSplit.click();
+      }
     });
     startBudgetSplit.addEventListener('click', () => {
       const people = Number(budgetSplitPeople.value);
