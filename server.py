@@ -36,6 +36,8 @@ def connect():
         c.execute('ALTER TABLE income_tracker_entries ADD COLUMN budget_amount REAL')
     if 'resolved' not in {row[1] for row in c.execute('PRAGMA table_info(income_tracker_entries)')}:
         c.execute('ALTER TABLE income_tracker_entries ADD COLUMN resolved INTEGER NOT NULL DEFAULT 0')
+    if 'tag_allocations' not in {row[1] for row in c.execute('PRAGMA table_info(income_tracker_entries)')}:
+        c.execute('ALTER TABLE income_tracker_entries ADD COLUMN tag_allocations TEXT')
     c.execute('CREATE TABLE IF NOT EXISTS income_tracker_subscriptions (id TEXT PRIMARY KEY, cadence TEXT NOT NULL, description TEXT NOT NULL, amount REAL NOT NULL, due_date TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS net_worth_snapshots (record_date TEXT PRIMARY KEY, values_json TEXT NOT NULL, updated_at TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS trading_workspace_settings (name TEXT PRIMARY KEY, amount REAL NOT NULL, updated_at TEXT NOT NULL)')
@@ -102,7 +104,7 @@ def write_income_inputs(c,data):
     c.executemany('INSERT INTO income_inputs(period,account,field,amount) VALUES (?,?,?,?)',[(data['period'],account,field,amount) for account,row in data['rows'].items() for field,amount in row.items()])
 
 def read_income_tracker(c):
-    entries=[dict(zip(('id','category','description','amount','date','tag','source','budget_amount','resolved'),(*row[:-1],bool(row[-1])))) for row in c.execute('SELECT id,category,description,amount,date,tag,source,budget_amount,resolved FROM income_tracker_entries ORDER BY date DESC,id DESC')]
+    entries=[dict(zip(('id','category','description','amount','date','tag','source','budget_amount','resolved','tag_allocations'),(*row[:-2],bool(row[-2]),json.loads(row[-1]) if row[-1] else None))) for row in c.execute('SELECT id,category,description,amount,date,tag,source,budget_amount,resolved,tag_allocations FROM income_tracker_entries ORDER BY date DESC,id DESC')]
     subscriptions=[dict(zip(('id','cadence','description','amount','due_date'),row)) for row in c.execute('SELECT id,cadence,description,amount,due_date FROM income_tracker_subscriptions ORDER BY due_date,id')]
     return {'entries':entries,'subscriptions':subscriptions}
 
@@ -112,15 +114,24 @@ def validate_income_tracker(data):
     categories={'WTDC','Gift','Trading Payout','Other','Spent','GasBonus'}
     ids=set(); gas_bonus_months=set()
     for entry in data['entries']:
-        if not isinstance(entry,dict) or not {'id','category','description','amount','date'}<=set(entry)<= {'id','category','description','amount','date','tag','source','budget_amount','resolved'}:raise ValueError('Invalid income entry')
+        if not isinstance(entry,dict) or not {'id','category','description','amount','date'}<=set(entry)<= {'id','category','description','amount','date','tag','source','budget_amount','resolved','tag_allocations'}:raise ValueError('Invalid income entry')
         if not isinstance(entry['id'],str) or not entry['id'] or len(entry['id'])>80 or entry['id'] in ids:raise ValueError('Invalid income entry ID')
         ids.add(entry['id'])
         if entry['category'] not in categories or not isinstance(entry['description'],str) or len(entry['description'])>200:raise ValueError('Invalid income entry details')
-        if entry.get('tag','') not in {'','Mom','Day Trading','Gas','Holiday',"Mother's Day","Father's Day",'Halloween','Dad birthday','Meghan birthday','Julia birthday','Mom birthday','Dulce birthday','Mellisa birthday'}:raise ValueError('Invalid income entry tag')
+        allowed_tags={'','Mom','Day Trading','Gas','Holiday',"Mother's Day","Father's Day",'Halloween','Dad birthday','Meghan birthday','Julia birthday','Mom birthday','Dulce birthday','Mellisa birthday'}
+        if entry.get('tag','') not in allowed_tags:raise ValueError('Invalid income entry tag')
         if not isinstance(entry.get('source',''),str) or len(entry.get('source',''))>80:raise ValueError('Invalid payment source')
         if entry['category']=='Spent' and not entry['description'].strip():raise ValueError('A spending description is required')
         if not isinstance(entry['amount'],(int,float)) or not 0<=float(entry['amount'])<1e9:raise ValueError('Invalid income entry amount')
         if entry.get('budget_amount') is not None and (not isinstance(entry['budget_amount'],(int,float)) or not 0<=float(entry['budget_amount'])<1e9):raise ValueError('Invalid budget amount')
+        allocations=entry.get('tag_allocations')
+        if allocations is not None:
+            if not isinstance(allocations,dict) or len(allocations)<2 or set(allocations)- (allowed_tags-{''}) or entry.get('tag') not in allocations:
+                raise ValueError('Invalid expense tags')
+            if any(not isinstance(value,(int,float)) or isinstance(value,bool) or not 0<=value<1e9 or abs(value*100-round(value*100))>0.0001 for value in allocations.values()):
+                raise ValueError('Invalid tag allocation')
+            if sum(round(value*100) for value in allocations.values())>round(entry['amount']*100):
+                raise ValueError('Tag allocations cannot exceed the purchase amount')
         if not isinstance(entry.get('resolved',False),bool):raise ValueError('Invalid resolved status')
         if not isinstance(entry['date'],str) or len(entry['date'])!=10:raise ValueError('Invalid income entry date')
         datetime.strptime(entry['date'],'%Y-%m-%d')
@@ -141,7 +152,7 @@ def validate_income_tracker(data):
 def write_income_tracker(c,data):
     c.execute('DELETE FROM income_tracker_entries')
     c.execute('DELETE FROM income_tracker_subscriptions')
-    c.executemany('INSERT INTO income_tracker_entries(id,category,description,amount,date,tag,source,budget_amount,resolved) VALUES (?,?,?,?,?,?,?,?,?)',[(x['id'],x['category'],x['description'],x['amount'],x['date'],x.get('tag',''),x.get('source',''),x.get('budget_amount'),x.get('resolved',False)) for x in data['entries']])
+    c.executemany('INSERT INTO income_tracker_entries(id,category,description,amount,date,tag,source,budget_amount,resolved,tag_allocations) VALUES (?,?,?,?,?,?,?,?,?,?)',[(x['id'],x['category'],x['description'],x['amount'],x['date'],x.get('tag',''),x.get('source',''),x.get('budget_amount'),x.get('resolved',False),json.dumps(x['tag_allocations']) if x.get('tag_allocations') is not None else None) for x in data['entries']])
     c.executemany('INSERT INTO income_tracker_subscriptions(id,cadence,description,amount,due_date) VALUES (?,?,?,?,?)',[(x['id'],x['cadence'],x['description'],x['amount'],x['due_date']) for x in data['subscriptions']])
 
 NET_WORTH_ACCOUNTS={'boa_checking','amex_checking','hysa','rothira','brokerage','webull_day_trading','net_worth'}
@@ -173,7 +184,8 @@ def write_net_worth(c,data):
 def workspace_state(c):
     row=c.execute("SELECT amount,updated_at FROM trading_workspace_settings WHERE name='hysa_deposit'").fetchone()
     history=[dict(zip(('previous_amount','updated_amount','difference','modified_at'),record)) for record in c.execute('SELECT previous_amount,updated_amount,difference,modified_at FROM trading_workspace_adjustments ORDER BY id DESC')]
-    day_trading_expenses=c.execute("SELECT COALESCE(SUM(amount),0) FROM income_tracker_entries WHERE category='Spent' AND tag='Day Trading'").fetchone()[0]
+    day_trading_expenses=sum(json.loads(allocations).get('Day Trading',0) if allocations else amount if tag=='Day Trading' else 0
+        for amount,tag,allocations in c.execute("SELECT amount,tag,tag_allocations FROM income_tracker_entries WHERE category='Spent'"))
     return {'hysa_deposit_amount':row[0] if row else 0,'updated_at':row[1] if row else None,'adjustment_history':history,'day_trading_expenses':day_trading_expenses}
 
 def validate_workspace_amount(amount):
