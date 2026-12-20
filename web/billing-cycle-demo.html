@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Billing cycle budget demo</title>
+  <style>
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b40;background:#f5f7fa}*{box-sizing:border-box}body{margin:0}.shell{max-width:1060px;margin:auto;padding:36px 20px 64px}.eyebrow{margin:0 0 8px;color:#276ba8;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{margin:0;font-size:clamp(1.65rem,4vw,2.35rem);letter-spacing:-.035em}.intro{max-width:62ch;margin:12px 0 0;color:#526b82;line-height:1.55}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:28px 0 16px;padding:14px 16px;border:1px solid #d8e3ec;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(23,43,64,.05)}label{display:flex;align-items:center;gap:10px;color:#405a72;font-size:.9rem;font-weight:750}select{appearance:none;padding:10px 36px 10px 11px;border:1px solid #b9cce0;border-radius:8px;background:#fff linear-gradient(45deg,transparent 50%,#42657f 50%) calc(100% - 15px) 50%/5px 5px no-repeat,linear-gradient(135deg,#42657f 50%,transparent 50%) calc(100% - 10px) 50%/5px 5px no-repeat;color:#172b40;font:inherit}.status{margin:0;color:#526b82;font-size:.86rem}.panel{overflow:hidden;border:1px solid #d8e3ec;border-radius:15px;background:#fff;box-shadow:0 8px 26px rgba(23,43,64,.07)}.panel-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:20px 22px;border-bottom:1px solid #e3ebf2}.panel-header h2{margin:0;font-size:1.1rem}.panel-header p{margin:5px 0 0;color:#62788d;font-size:.84rem}.table-wrap{overflow:auto}table{width:100%;min-width:780px;border-collapse:collapse;font-size:.88rem}th,td{padding:13px 14px;border-bottom:1px solid #e7edf3;text-align:left}thead th{background:#f6f9fc;color:#536e86;font-size:.72rem;font-weight:800;letter-spacing:.055em;text-transform:uppercase}th.right,td.right{text-align:right}.cycle-row th,.cycle-row td{color:#526b82;background:#fbfdff;font-size:.8rem}.cycle-row th{font-weight:750}.amount{font-variant-numeric:tabular-nums}.cycle-note td{padding:12px 14px 8px;border-bottom:0;color:#677f94;background:#fffdf8;font-size:.78rem;font-weight:750}.cycle-reference-row td,.cycle-reference-row th{color:#5f7487;background:#fffdf8;border-bottom-color:#f0eadb}.cycle-reference-row th{font-weight:650}.cycle-reference-row .amount{color:#5f7487}.cycle-reference-row small{display:block;margin-top:3px;color:#8a9aaa;font-size:.74rem;font-weight:500}.cycle-reference-row td:last-child{color:#8797a4}.total-row th,.total-row td{font-weight:800;background:#eef5fc;border-bottom:0}.empty{margin:0;color:#64788d;font-size:.86rem}@media(max-width:600px){.shell{padding:24px 14px 44px}.panel-header{padding:17px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <p class="eyebrow">Interactive example</p>
+    <h1>Credit card billing-cycle budget demo</h1>
+    <p class="intro">The selected month contains every purchase dated in that month. Purchases that fall outside the selected month but within its future card billing cycle remain visible as reference only and never affect the budget total.</p>
+
+    <div class="toolbar">
+      <label for="month">Budget month <select id="month"><option value="october">October 2026</option><option value="november" selected>November 2026</option></select></label>
+      <p id="status" class="status"></p>
+    </div>
+
+    <section class="panel" aria-labelledby="title">
+      <header class="panel-header"><div><h2 id="title">November 2026 budget</h2><p id="caption"></p></div></header>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Description</th><th class="right" id="capitalHeader"></th><th class="right" id="chaseHeader"></th><th class="right">Debit / cash</th><th class="right">Budget spending</th></tr></thead>
+        <tbody><tr class="cycle-row"><td></td><th>Budget period</th><td id="capitalCycle"></td><td id="chaseCycle"></td><td id="cashPeriod"></td><td id="budgetPeriod"></td></tr></tbody>
+        <tbody id="transactions"></tbody>
+        <tfoot><tr class="total-row"><th colspan="2">Budget total</th><td id="capitalTotal" class="right amount"></td><td id="chaseTotal" class="right amount"></td><td id="cashTotal" class="right amount"></td><td id="budgetTotal" class="right amount"></td></tr></tfoot>
+      </table></div>
+    </section>
+  </main>
+  <script>
+    const views={
+      october:{name:'October',year:2026,due:'December 2',capitalCycle:'Oct 9 – Nov 7',chaseCycle:'Oct 6 – Nov 5',cash:'Oct 1 – Oct 31',transactions:[['10/10/26','Groceries','Chase',82.40],['10/15/26','Streaming subscription','CapitalOne',15.99],['10/22/26','Coffee shop','Debit',6.75]],reference:[['11/01/26','Pharmacy','Chase',24.18,'Chase billing cycle: Oct 6 – Nov 5'],['11/04/26','Restaurant','Chase',42.60,'Chase billing cycle: Oct 6 – Nov 5'],['11/06/26','Book store','CapitalOne',18.50,'Capital One billing cycle: Oct 9 – Nov 7']]},
+      november:{name:'November',year:2026,due:'January 2',capitalCycle:'Nov 8 – Dec 8',chaseCycle:'Nov 6 – Dec 5',cash:'Nov 1 – Nov 30',transactions:[['11/01/26','Pharmacy','Chase',24.18],['11/04/26','Restaurant','Chase',42.60],['11/06/26','Book store','CapitalOne',18.50],['11/12/26','Groceries','Chase',93.25],['11/20/26','Gas','Debit',38.00]],reference:[['12/02/26','Holiday gifts','Chase',74.99,'Chase billing cycle: Nov 6 – Dec 5'],['12/07/26','Household supplies','CapitalOne',31.45,'Capital One billing cycle: Nov 8 – Dec 8']]}
+    };
+    const money=value=>value.toLocaleString('en-US',{style:'currency',currency:'USD'});
+    const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    function render(){const view=views[document.querySelector('#month').value];document.querySelector('#title').textContent=`${view.name} ${view.year} budget`;document.querySelector('#caption').textContent=`All purchases dated in ${view.name} count toward this budget.`;document.querySelector('#status').textContent=`Card payments due ${view.due}`;document.querySelector('#capitalHeader').textContent=`CapitalOne Due ${view.due}`;document.querySelector('#chaseHeader').textContent=`Chase Due ${view.due}`;document.querySelector('#capitalCycle').textContent=view.capitalCycle;document.querySelector('#chaseCycle').textContent=view.chaseCycle;document.querySelector('#cashPeriod').textContent=view.cash;document.querySelector('#budgetPeriod').textContent=`${view.name} ${view.year} budget`;
+      const totals={CapitalOne:0,Chase:0,Debit:0};const monthlyRows=view.transactions.map(([date,description,source,value])=>{totals[source]+=value;return `<tr><td>${date}</td><th>${escape(description)}</th><td class="right amount">${source==='CapitalOne'?money(value):''}</td><td class="right amount">${source==='Chase'?money(value):''}</td><td class="right amount">${source==='Debit'?money(value):''}</td><td class="right amount">${money(value)}</td></tr>`}).join('');const referenceRows=view.reference.length?`<tr class="cycle-note"><td colspan="6">Also in these card cycles · shown for context only, not included in the ${view.name} budget</td></tr>${view.reference.map(([date,description,source,value,cycle])=>`<tr class="cycle-reference-row"><td>${date}</td><th>${escape(description)}<small>${cycle}</small></th><td class="right amount">${source==='CapitalOne'?money(value):''}</td><td class="right amount">${source==='Chase'?money(value):''}</td><td></td><td class="right">—</td></tr>`).join('')}`:'';document.querySelector('#transactions').innerHTML=monthlyRows+referenceRows;document.querySelector('#capitalTotal').textContent=money(totals.CapitalOne);document.querySelector('#chaseTotal').textContent=money(totals.Chase);document.querySelector('#cashTotal').textContent=money(totals.Debit);document.querySelector('#budgetTotal').textContent=money(totals.CapitalOne+totals.Chase+totals.Debit);
+    }document.querySelector('#month').addEventListener('change',render);render();
+  </script>
+</body>
+</html>

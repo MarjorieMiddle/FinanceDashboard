@@ -1,4 +1,8 @@
 <!doctype html>
+<script>
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.addEventListener('pageshow', () => window.scrollTo(0, 0));
+</script>
 <link rel="stylesheet" href="theme.css">
 <html lang="en">
 <head>
@@ -9,13 +13,21 @@
     :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b40;background:#f5f7fa}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0}.shell{max-width:1120px;margin:auto;padding:32px 20px 64px}.top,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}h1{margin:0;font-size:28px}h2{margin:0;font-size:18px}.sub,.muted{margin:7px 0 0;color:#64788d;font-size:13px}.pill{font-size:12px;background:#e9eef4;border:1px solid #d9e2eb;padding:8px 12px;border-radius:20px}.workspace-tabs{display:flex;gap:4px;margin-bottom:22px;padding:5px;background:#e8edf2;border-radius:11px;width:max-content;max-width:100%;overflow:auto}.workspace-tabs a{white-space:nowrap;text-decoration:none;color:#536e86;font-size:13px;font-weight:700;padding:9px 13px;border-radius:7px}.workspace-tabs a:hover,.workspace-tabs a:focus{color:#1e5a94;outline:none}.workspace-tabs a[aria-current=page]{background:#fff;color:#1e5a94;box-shadow:0 1px 3px rgba(23,43,64,.16)}.app-nav{position:sticky;top:0;z-index:10;display:flex;gap:4px;overflow-x:auto;margin:18px 0 22px;padding:8px;background:rgba(245,247,250,.94);border:1px solid #e0e6ed;border-radius:10px;backdrop-filter:blur(10px)}.app-nav a{white-space:nowrap;text-decoration:none;color:#536e86;font-size:13px;font-weight:650;padding:8px 11px;border-radius:7px}.app-nav a:hover,.app-nav a:focus{background:#e8f0f8;color:#1e5a94;outline:none}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}.card,.panel{background:#fff;border:1px solid #e0e6ed;border-radius:12px;padding:20px}.label{color:#64788d;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.metric{margin-top:8px;font-size:27px;font-weight:760;font-variant-numeric:tabular-nums}.positive{color:#15805b}.negative{color:#c34350}.panel{margin-top:16px;scroll-margin-top:76px}.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}form{display:grid;grid-template-columns:1.2fr .75fr .9fr .8fr auto;gap:10px;margin-top:16px}input,select,button{font:inherit}input,select{width:100%;border:1px solid #cdd9e5;border-radius:8px;padding:10px;color:#172b40;background:#fff}button{cursor:pointer;border:1px solid #1e5a94;border-radius:8px;padding:10px 13px;background:#1e5a94;color:#fff;font-weight:700}button:hover{background:#174a7b}button:disabled{cursor:not-allowed;opacity:.55}.secondary{background:#fff;color:#294761;border-color:#cdd9e5}.secondary:hover{background:#f2f7fb}.danger{color:#a23240;border-color:#efc5ca}.danger:hover{background:#fff1f2;border-color:#e7a5ae}.budget-list{display:grid;gap:14px;margin-top:18px}.budget-row{display:grid;grid-template-columns:135px 1fr 96px;align-items:center;gap:12px}.bar{height:10px;border-radius:99px;background:#e8edf2;overflow:hidden}.bar span{display:block;height:100%;border-radius:inherit;background:#3b82b6}.bar span.over{background:#c34350}.budget-amount{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:#536e86}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #e9edf2}th{color:#64788d;font-size:12px}.right{text-align:right}.delete{padding:5px 8px;font-size:12px;background:#fff;color:#c34350;border-color:#efc5ca}.delete:hover{background:#fff1f2}.empty{color:#64788d;font-size:13px;padding:18px 0}.month{border:1px solid #cdd9e5;border-radius:8px;padding:9px 10px;color:#294761;background:#fff}.month-control{display:flex;align-items:center;gap:8px;color:#536e86;font-size:13px;font-weight:700}.month-control select{width:auto;min-width:125px}.finance-table{max-width:680px}.finance-table th:last-child,.finance-table td:last-child{text-align:right;width:220px}.income-row th,.income-row td{padding-top:17px;font-weight:750;color:#1e5a94}.account-table-caption{margin:6px 0 0;color:#64788d;font-size:13px}.income-action-status{min-height:20px;margin:12px 0 0;color:#15805b;font-size:13px}.income-action-status.error{color:#c34350}.income-action-status button{min-height:auto;margin-left:8px;padding:3px 7px;background:transparent;color:#294761;border-color:#cdd9e5;font-size:12px}.income-table-wrap{overflow-x:auto}.income-input-table{min-width:1040px}.income-input-table th{white-space:normal;vertical-align:bottom}.income-input-table input{width:128px;text-align:right;font-variant-numeric:tabular-nums}.income-input-table td:nth-child(n+3),.income-input-table th:nth-child(n+3){text-align:right}.total-row th,.total-row td{font-weight:800;background:#eef5fc;border-top:2px solid #b8cee2}.confirm-dialog{width:min(calc(100% - 32px),440px);padding:0;border:0;border-radius:14px;box-shadow:0 20px 55px rgba(23,43,64,.28)}.confirm-dialog::backdrop{background:rgba(23,43,64,.5)}.confirm-dialog__content{display:block;margin:0;padding:24px}.confirm-dialog h2{margin:0 0 9px}.confirm-dialog p{margin:0;color:#536e86;line-height:1.5}.confirm-dialog label{display:grid;gap:6px;margin-top:18px;color:#405a72;font-size:.84rem;font-weight:700}.confirm-dialog menu{display:flex;justify-content:flex-end;gap:10px;margin:22px 0 0;padding:0}.confirm-dialog .danger{background:#c34350;color:#fff;border-color:#c34350}.confirm-dialog .danger:hover{background:#a9323e}@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}form{grid-template-columns:1fr 1fr}form button{grid-column:1/-1}.budget-row{grid-template-columns:100px 1fr 82px}}@media(max-width:460px){.shell{padding:20px 12px}.cards{grid-template-columns:1fr}.budget-row{grid-template-columns:88px 1fr}.budget-amount{grid-column:2}.metric{font-size:25px}.month-control{width:100%;justify-content:space-between}.month-control select{min-width:170px}.finance-table th:last-child,.finance-table td:last-child{width:148px}.confirm-dialog menu{flex-direction:column-reverse}.confirm-dialog menu button{width:100%}}
   </style>
   <style>
-    .finance-table th:nth-child(n+2),.finance-table td:nth-child(n+2){text-align:right}.finance-table th:nth-child(2),.finance-table td:nth-child(2){width:180px}.finance-table th:last-child,.finance-table td:last-child{width:120px}.log-table{max-width:none}.log-table th,.log-table td{text-align:left!important;width:auto!important}.log-table th:last-child,.log-table td:last-child{text-align:right!important}.log-table tfoot th,.log-table tfoot td{font-variant-numeric:tabular-nums}.log-table .summary-credit-row th,.log-table .summary-credit-row td{background:#fff;color:#172b40;font-weight:800}.log-table .summary-credit-row td{font-size:15px;text-align:right!important}.log-table .summary-spacer td{height:18px;padding:0;background:#fff;border-bottom:0}.log-table .summary-row th,.log-table .summary-row td{font-weight:800;background:#fff}.log-table .summary-row td{text-align:right!important}.budget-value{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px}.budget-edit{min-height:0;padding:2px 5px;background:transparent;color:#294761;border-color:#cdd9e5;font-size:12px;line-height:1}.budget-edit:hover{background:#f2f7fb}.net-worth-table{max-width:none}.net-worth-table input{width:112px;text-align:right;font-variant-numeric:tabular-nums}.net-worth-info{position:relative;display:inline-flex;align-items:center;margin-left:4px;color:#536e86;font-size:13px;cursor:help}.net-worth-info__tip{position:absolute;right:0;bottom:calc(100% + 7px);z-index:2;width:190px;padding:8px 10px;border-radius:8px;background:#172b40;color:#fff;font-size:12px;font-weight:500;line-height:1.35;text-align:left;opacity:0;pointer-events:none;transform:translateY(3px);transition:opacity .15s,transform .15s}.net-worth-info:hover .net-worth-info__tip,.net-worth-info:focus .net-worth-info__tip{opacity:1;transform:translateY(0)}.month-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.income-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-self:flex-start;padding:5px;background:#f8fafc;border:1px solid #e0e6ed;border-radius:10px;box-shadow:0 1px 2px rgba(23,43,64,.04)}.income-actions button{min-height:38px;white-space:nowrap}.income-actions .danger{padding-inline:10px;background:transparent;color:#a23240;border-color:transparent}.income-actions .danger:hover{background:#fff1f2;border-color:#efc5ca}.income-actions .danger:disabled{background:transparent;color:#a23240;border-color:transparent}@media(max-width:460px){.finance-table th:nth-child(2),.finance-table td:nth-child(2){width:110px}.finance-table th:last-child,.finance-table td:last-child{width:80px}.income-actions{width:100%;display:grid;grid-template-columns:1fr;padding:6px}.income-actions button{width:100%}.income-actions .danger{border-color:#efc5ca}}
+    .finance-table th:nth-child(n+2),.finance-table td:nth-child(n+2){text-align:right}.finance-table th:nth-child(2),.finance-table td:nth-child(2){width:180px}.finance-table th:last-child,.finance-table td:last-child{width:120px}.log-table{max-width:none}.log-table th,.log-table td{text-align:left!important;width:auto!important}.log-table th:last-child,.log-table td:last-child{text-align:right!important}.log-table .budget-period-date-cell{background:#f6f9fc}.log-table tfoot th,.log-table tfoot td{font-variant-numeric:tabular-nums}.log-table .summary-credit-row th,.log-table .summary-credit-row td{background:#fff;color:#172b40;font-weight:800}.log-table .summary-credit-row td{font-size:15px;text-align:right!important}.log-table .summary-spacer td{height:18px;padding:0;background:#fff;border-bottom:0}.log-table .summary-row th,.log-table .summary-row td{font-weight:800;background:#fff}.log-table .summary-row td{text-align:right!important}.budget-value{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px}.budget-edit{min-height:0;padding:2px 5px;background:transparent;color:#294761;border-color:#cdd9e5;font-size:12px;line-height:1}.budget-edit:hover{background:#f2f7fb}.net-worth-table{max-width:none}.net-worth-table input{width:112px;text-align:right;font-variant-numeric:tabular-nums}.net-worth-info{position:relative;display:inline-flex;align-items:center;margin-left:4px;color:#536e86;font-size:13px;cursor:help}.net-worth-info__tip{position:absolute;right:0;bottom:calc(100% + 7px);z-index:2;width:190px;padding:8px 10px;border-radius:8px;background:#172b40;color:#fff;font-size:12px;font-weight:500;line-height:1.35;text-align:left;opacity:0;pointer-events:none;transform:translateY(3px);transition:opacity .15s,transform .15s}.net-worth-info:hover .net-worth-info__tip,.net-worth-info:focus .net-worth-info__tip{opacity:1;transform:translateY(0)}.month-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.income-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-self:flex-start;padding:5px;background:#f8fafc;border:1px solid #e0e6ed;border-radius:10px;box-shadow:0 1px 2px rgba(23,43,64,.04)}.income-actions button{min-height:38px;white-space:nowrap}.income-actions .danger{padding-inline:10px;background:transparent;color:#a23240;border-color:transparent}.income-actions .danger:hover{background:#fff1f2;border-color:#efc5ca}.income-actions .danger:disabled{background:transparent;color:#a23240;border-color:transparent}@media(max-width:460px){.finance-table th:nth-child(2),.finance-table td:nth-child(2){width:110px}.finance-table th:last-child,.finance-table td:last-child{width:80px}.income-actions{width:100%;display:grid;grid-template-columns:1fr;padding:6px}.income-actions button{width:100%}.income-actions .danger{border-color:#efc5ca}}
   </style>
   <style>
-    .log-table-wrap{overflow-y:hidden}.log-table .summary-credit-row td:not(:last-child){text-align:left!important}.log-table .summary-value-cell{text-align:center!important}.log-table .summary-value{display:inline-block;position:relative}.log-table .negative-amount{color:#c34350!important}.log-table .summary-row--final th,.log-table .summary-row--final td{border-bottom:0}.log-table #budgetSpendingTotal{position:relative;padding-top:30px}.log-table .budget-spending-total-info{position:absolute;top:5px;right:8px;margin:0}.log-table .budget-spending-total-info .net-worth-info__tip{top:auto;bottom:calc(100% + 7px)}
+    .log-table-wrap{overflow-y:hidden}.log-table .summary-credit-row td:not(:last-child),.log-table .cycle-reference-total td:not(:last-child){text-align:left!important}.log-table .summary-value-cell{text-align:center!important}.log-table .summary-value{display:inline-block;position:relative}.log-table .negative-amount{color:#c34350!important}.log-table .summary-row--final th,.log-table .summary-row--final td{border-bottom:0}.log-table #budgetSpendingTotal{position:relative;padding-top:30px}.log-table .budget-spending-total-info{position:absolute;top:5px;right:8px;margin:0}.log-table .budget-spending-total-info .net-worth-info__tip{top:auto;bottom:calc(100% + 7px)}.log-table .cycle-note td{padding:12px 8px 8px!important;border-bottom:0!important;color:#677f94;background:#fffdf8;font-size:.78rem;font-weight:750;text-align:left!important}.log-table .cycle-reference-row td,.log-table .cycle-reference-row th{color:#5f7487;background:#fffdf8;border-bottom-color:#f0eadb}.log-table .cycle-reference-row th{font-weight:650}.log-table .cycle-reference-row small{display:block;margin-top:3px;color:#8a9aaa;font-size:.74rem;font-weight:500}.log-table .cycle-reference-row td:last-child{color:#8797a4}.log-table .cycle-reference-total th,.log-table .cycle-reference-total td{padding-top:11px;padding-bottom:11px;color:#294761;background:#fff;border-top:1px solid #c7d9eb;border-bottom:2px solid #c7d9eb;font-weight:800;font-variant-numeric:tabular-nums}.log-table .cycle-reference-total td{font-size:15px;text-align:right!important}.log-table .cycle-reference-total td:last-child{color:#1e5a94}@media(max-width:460px){.log-table .cycle-note td{font-size:.72rem}}
+    .cycle-reference-toggle{display:flex;align-items:center;width:100%;gap:8px;padding:12px 8px 8px;border:0;border-radius:0;color:#677f94;background:transparent;font-size:.78rem;font-weight:750;text-align:left}.cycle-reference-toggle:hover{color:#405a72;background:#fff9ef}.cycle-reference-toggle:focus-visible{outline:3px solid rgba(30,90,148,.28);outline-offset:-3px}.cycle-reference-arrow{display:inline-block;flex:none;color:#315d83;font-size:1rem;line-height:1;transition:transform .16s ease}.cycle-reference-toggle[aria-expanded="true"] .cycle-reference-arrow{transform:rotate(90deg)}.log-table .cycle-reference-total th{font-size:12px}
+    .budget-edit{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border-radius:7px}.budget-edit:focus-visible{outline:3px solid rgba(30,90,148,.28);outline-offset:2px}.budget-edit svg{width:14px;height:14px}.budget-dialog{width:min(calc(100% - 32px),470px);padding:0;border:0;border-radius:16px;color:#172b40;background:#fff;box-shadow:0 24px 70px rgba(23,43,64,.3)}.budget-dialog::backdrop{background:rgba(23,43,64,.52);backdrop-filter:blur(2px)}.budget-dialog__content{display:block;margin:0;padding:0}.budget-dialog__header{padding:24px 24px 18px;border-bottom:1px solid #e3ebf2}.budget-dialog__eyebrow{margin:0 0 6px;color:#3974a4;font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.budget-dialog h2{margin:0;font-size:1.25rem}.budget-dialog__merchant{margin:8px 0 0;color:#526b82;font-size:.9rem;line-height:1.4}.budget-dialog__body{padding:20px 24px 24px}.budget-dialog label{display:grid;gap:7px;color:#304c65;font-size:.86rem;font-weight:750}.budget-dialog input{font-size:1.05rem;font-variant-numeric:tabular-nums}.budget-dialog__helper{min-height:20px;margin:8px 0 0;color:#64788d;font-size:.82rem;line-height:1.45}.budget-dialog__error{min-height:20px;margin:8px 0 0;color:#b33443;font-size:.82rem;font-weight:650}.budget-dialog__actions{display:flex;justify-content:flex-end;align-items:center;gap:9px;margin:22px 0 0;padding:0}.budget-dialog__actions button{min-height:40px}@media(max-width:460px){.cycle-reference-toggle{font-size:.72rem}.budget-dialog{width:calc(100% - 24px)}.budget-dialog__header{padding:20px 18px 16px}.budget-dialog__body{padding:18px}.budget-dialog__actions{flex-wrap:wrap}.budget-dialog__actions .secondary{flex:1}}
   </style>
   <style>
-    .net-worth-table-wrap{overflow:visible}#hysaCalculationTip{right:auto;left:0;width:280px;white-space:pre-line}#hysaCalculationInfo[hidden]{display:none}
+    .budget-split{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin-top:16px}.budget-split button{min-height:38px}.budget-split label{display:grid;gap:6px;min-width:142px;margin:0;color:#304c65;font-size:.78rem;font-weight:750}.budget-split input{min-height:38px;padding:7px 9px}#budgetSplitResult{margin-top:8px}
+  </style>
+  <style>
+    .net-worth-table-wrap{overflow:visible}#hysaCalculationTip{right:auto;left:0;width:280px;white-space:pre-line}#hysaCalculationInfo[hidden]{display:none}.net-worth-date-picker{position:relative}.net-worth-date-picker__button{min-width:144px;padding:9px 10px;background:#fff;color:#294761;border-color:#cdd9e5;text-align:left;font-weight:400}.net-worth-date-picker__button:hover{background:#f2f7fb}.net-worth-calendar{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:296px;padding:12px;border:1px solid #c9d7e4;border-radius:12px;background:#fff;box-shadow:0 12px 30px rgba(20,38,58,.2)}.net-worth-calendar[hidden]{display:none}.net-worth-calendar__nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.net-worth-calendar__nav strong{font-size:13px}.net-worth-calendar__nav button{min-height:30px;padding:4px 9px;background:#fff;color:#294761;border-color:#cdd9e5}.net-worth-calendar__weekdays,.net-worth-calendar__days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.net-worth-calendar__weekdays span{padding:4px 0;color:#718397;font-size:10px;font-weight:750;text-align:center}.net-worth-calendar__days button{min-height:32px;padding:3px;border:1px solid transparent;border-radius:6px;background:#fff;color:#294761;font-size:12px;font-weight:600}.net-worth-calendar__days button:hover:not(:disabled){background:#e8f0f8}.net-worth-calendar__days button[aria-current="date"]{border-color:#1e5a94}.net-worth-calendar__days button.is-selected{background:#1e5a94;color:#fff}.net-worth-calendar__days button:disabled{cursor:not-allowed;background:#edf1f4;color:#9aa8b5;opacity:1}.net-worth-calendar__legend{margin:9px 1px 0;color:#64788d;font-size:11px;line-height:1.35}
+  </style>
+  <style>
+    .log-table .entry-tag--resolved{opacity:.62;text-decoration:line-through}
   </style>
 </head>
 <body>
@@ -26,8 +38,9 @@
         <h1>Personal finances</h1>
         <p id="monthDescription" class="sub" aria-live="polite"></p>
       </div>
+      <button id="exportExcel" class="secondary" type="button">Export to Excel</button>
     </header>
-    <nav class="app-nav" aria-label="Personal finances navigation"><a href="#monthly-accounts">Monthly accounts</a><a href="#income-input">Income input</a><a href="#log">Itemized Table</a><a href="#net-worth">Net worth</a></nav>
+    <nav class="app-nav" aria-label="Personal finances navigation"><a href="#monthly-accounts">Monthly accounts</a><a href="#income-input">Income input</a><a href="#log">Itemized Table</a><a href="#net-worth">Net worth</a><a href="#occasion-funds">Occasion funds</a></nav>
     <section id="monthly-accounts" class="panel" aria-labelledby="accountsTitle">
       <div class="toolbar">
         <div><h2 id="accountsTitle">Monthly accounts</h2><p id="accountTableCaption" class="account-table-caption"></p></div>
@@ -69,9 +82,10 @@
     <section id="log" class="panel" aria-labelledby="logTitle">
       <div class="toolbar"><h2 id="logTitle">Itemized Table</h2></div>
       <div class="income-table-wrap log-table-wrap"><table class="finance-table log-table log-period-table">
-        <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Capital One due <span id="capitalOneDueMonth">January</span> 2</th><th scope="col">Chase due <span id="chaseDueMonth">January</span> 2</th><th scope="col">Debit/Cash</th><th scope="col">Budget spending</th></tr></thead>
-        <tbody><tr><td></td><th scope="row">Budget period</th><td id="capitalOneBudgetPeriod">November 9 – December 7</td><td id="chaseBudgetPeriod">November 6 – December 5</td><td>—</td><td id="budgetSpendingPeriod">November 9 – December 7</td></tr><tr id="budgetEntriesEmpty"><td colspan="6" class="empty">No spending entries for this month.</td></tr></tbody>
+        <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">CapitalOne <span id="capitalOneDueMonth">Due February 2</span></th><th scope="col">Chase <span id="chaseDueMonth">Due February 2</span></th><th scope="col">Debit/Cash</th><th scope="col">Budget spending</th></tr></thead>
+        <tbody><tr><td class="budget-period-date-cell"></td><th scope="row">Budget period</th><td id="capitalOneBudgetPeriod">December 8 – January 8</td><td id="chaseBudgetPeriod">December 6 – January 5</td><td id="debitBudgetPeriod">January 1 – January 31</td><td id="budgetSpendingPeriod">January budget</td></tr><tr id="budgetEntriesEmpty"><td colspan="6" class="empty">No spending entries for this budget period.</td></tr></tbody>
         <tbody id="budgetEntryRows"></tbody>
+        <tbody id="cycleReferenceRows" aria-live="polite" hidden></tbody>
         <tfoot>
           <tr class="summary-credit-row"><th scope="row" colspan="2">Running total credit utilized</th><td id="capitalOneTotalCell"><span id="capitalOneTotal">$0.00</span></td><td id="chaseTotalCell"><span id="chaseTotal">$0.00</span></td><td id="debitTotal">$0.00</td><td></td></tr>
           <tr class="summary-row"><th scope="row" colspan="2">Total credit spent</th><td id="totalCreditSpentCell" class="summary-value-cell" colspan="2"><span id="totalCreditSpent" class="summary-value">$0.00</span></td><td colspan="2"></td></tr>
@@ -83,7 +97,7 @@
       </table></div>
     </section>
     <section id="net-worth" class="panel" aria-labelledby="netWorthTitle">
-      <div class="toolbar"><div><h2 id="netWorthTitle">Net worth</h2><p id="netWorthStatus" class="account-table-caption" role="status"></p></div><div class="income-actions"><label class="month-control" for="netWorthDate">Date <input id="netWorthDate" class="month" type="date"></label><button id="saveNetWorth" type="button">Save snapshot</button><button id="editNetWorth" class="secondary" type="button" disabled>Edit net worth</button></div></div>
+      <div class="toolbar"><div><h2 id="netWorthTitle">Net worth</h2><p id="netWorthStatus" class="account-table-caption" role="status"></p></div><div class="income-actions"><div class="month-control net-worth-date-picker"><span>Date</span><input id="netWorthDate" type="hidden"><button id="netWorthDatePicker" class="net-worth-date-picker__button" type="button" aria-haspopup="dialog" aria-expanded="false"></button><div id="netWorthCalendar" class="net-worth-calendar" role="dialog" aria-label="Choose net worth snapshot date" hidden></div></div><button id="saveNetWorth" type="button">Save snapshot</button><button id="editNetWorth" class="secondary" type="button" disabled>Edit net worth</button></div></div>
       <div class="income-table-wrap net-worth-table-wrap"><table class="finance-table net-worth-table">
         <thead><tr><th scope="col">Account</th><th scope="col">Cash</th><th scope="col">Cash invested</th><th scope="col">Appreciation</th><th scope="col">Total evaluation</th></tr></thead>
         <tbody>
@@ -96,6 +110,10 @@
         </tbody>
       </table></div>
     </section>
+    <section id="occasion-funds" class="panel" aria-labelledby="occasionFundsTitle">
+      <div class="toolbar"><div><h2 id="occasionFundsTitle">Occasion funds</h2><p class="account-table-caption">Saved amounts remain earmarked in HYSA until a matching tagged purchase is recorded.</p></div></div>
+      <table class="finance-table"><thead><tr><th>Fund</th><th>Goal</th><th>Saved</th><th>Spent</th><th>Remaining in HYSA</th></tr></thead><tbody id="occasionFundRows"></tbody></table>
+    </section>
   </main>
   <dialog id="removeIncomeDialog" class="confirm-dialog" aria-labelledby="removeIncomeTitle">
     <form method="dialog" class="confirm-dialog__content">
@@ -106,14 +124,42 @@
   </dialog>
   <dialog id="holidayGoalDialog" class="confirm-dialog" aria-labelledby="holidayGoalTitle">
     <form method="dialog" class="confirm-dialog__content">
-      <h2 id="holidayGoalTitle">Set your Holiday goal</h2>
-      <p>Set one savings goal for the holiday season. You can start recording Holiday amounts from August through November.</p>
-      <label for="holidayGoalAmount">Holiday goal amount<input id="holidayGoalAmount" type="text" inputmode="decimal" required placeholder="$0.00"></label>
-      <menu><button class="secondary" value="skip" type="submit">Skip for this year</button><button value="save" type="submit">Save goal</button></menu>
+      <h2 id="holidayGoalTitle">Set your Christmas Fund goal</h2>
+      <p>Set one savings goal for the Christmas season. You can start recording contributions from August through November.</p>
+      <label for="holidayGoalAmount">Christmas Fund goal amount<input id="holidayGoalAmount" type="text" inputmode="decimal" placeholder="$0.00"></label>
+      <label for="holidayGoalRemindDays">Ask again in days<input id="holidayGoalRemindDays" type="number" min="1" step="1" inputmode="numeric" value="7" required></label>
+      <menu><button class="secondary" value="remind" type="submit">Ask again later</button><button value="save" type="submit">Save goal</button></menu>
+    </form>
+  </dialog>
+  <dialog id="budgetSpendDialog" class="budget-dialog" aria-labelledby="budgetSpendTitle" aria-describedby="budgetSpendMerchant budgetSpendHint">
+    <form id="budgetSpendForm" class="budget-dialog__content" novalidate>
+      <div class="budget-dialog__header">
+        <p class="budget-dialog__eyebrow">Itemized table</p>
+        <h2 id="budgetSpendTitle">Edit budget spending</h2>
+        <p id="budgetSpendMerchant" class="budget-dialog__merchant"></p>
+      </div>
+      <div class="budget-dialog__body">
+        <label for="budgetSpendAmount">Amount to include in this budget period
+          <input id="budgetSpendAmount" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <div class="budget-split" role="group" aria-label="Split this purchase">
+          <button id="startBudgetSplit" class="secondary" type="button">Split amount</button>
+          <label for="budgetSplitPeople">Number of people
+            <input id="budgetSplitPeople" type="number" min="2" step="1" inputmode="numeric" value="2">
+          </label>
+        </div>
+        <p id="budgetSplitResult" class="budget-dialog__helper" hidden></p>
+        <p id="budgetSpendHint" class="budget-dialog__helper"></p>
+        <p id="budgetSpendError" class="budget-dialog__error" role="alert" hidden></p>
+        <menu class="budget-dialog__actions">
+          <button class="secondary" value="cancel" type="button" data-budget-cancel>Cancel</button>
+          <button id="budgetSpendSave" value="save" type="submit">Save amount</button>
+        </menu>
+      </div>
     </form>
   </dialog>
   <script type="module">
-    import { getVault } from './offline-vault.js';
+    import { getVault } from './offline-vault.js?v=20261209';
     const vault = await getVault();
     const monthSelect = document.getElementById('monthSelect');
     const yearSelect = document.getElementById('yearSelect');
@@ -122,18 +168,31 @@
     const editIncomeButton = document.getElementById('editIncome');
     const saveNetWorthButton = document.getElementById('saveNetWorth');
     const editNetWorthButton = document.getElementById('editNetWorth');
+    const netWorthDateInput = document.getElementById('netWorthDate');
+    const netWorthDatePicker = document.getElementById('netWorthDatePicker');
+    const netWorthCalendar = document.getElementById('netWorthCalendar');
     const removeIncomeButton = document.getElementById('removeIncome');
     const removeIncomeDialog = document.getElementById('removeIncomeDialog');
     const incomeActionStatus = document.getElementById('incomeActionStatus');
     const holidayGoalDialog = document.getElementById('holidayGoalDialog');
     const holidayGoalAmount = document.getElementById('holidayGoalAmount');
-    const savedMonth = localStorage.getItem('personal-finance-month');
-    const savedYear = localStorage.getItem('personal-finance-year');
-    const accounts = ['GAS', 'Net checking', 'Subscription', 'NET HYSA', 'Gross HYSA', 'RothIRA', 'Mom', 'Holiday', 'Mellisa bday', 'Dulce bday', 'Mom birthday budget', 'Dad birthday budget', 'Meghan birthday budget', 'Julia birthday budget'];
+    const holidayGoalRemindDays = document.getElementById('holidayGoalRemindDays');
+    const budgetSpendDialog = document.getElementById('budgetSpendDialog');
+    const budgetSpendForm = document.getElementById('budgetSpendForm');
+    const budgetSpendAmount = document.getElementById('budgetSpendAmount');
+    const budgetSpendMerchant = document.getElementById('budgetSpendMerchant');
+    const budgetSpendHint = document.getElementById('budgetSpendHint');
+    const budgetSpendError = document.getElementById('budgetSpendError');
+    const budgetSpendSave = document.getElementById('budgetSpendSave');
+    const startBudgetSplit = document.getElementById('startBudgetSplit');
+    const budgetSplitPeople = document.getElementById('budgetSplitPeople');
+    const budgetSplitResult = document.getElementById('budgetSplitResult');
+    const exportExcelButton = document.getElementById('exportExcel');
+    const accounts = ['GAS', 'Net checking', 'Subscription', 'NET HYSA', 'Gross HYSA', 'RothIRA', 'Mom', 'Holiday', "Mother's Day", "Father's Day", 'Halloween', 'Mellisa bday', 'Dulce bday', 'Mom birthday budget', 'Dad birthday budget', 'Meghan birthday budget', 'Julia birthday budget'];
     const grossHysaAccounts = ['GAS', 'Net checking', 'Subscription', 'NET HYSA'];
     const incomeRows = [
       ['Net Income', ''], ['GAS', 'spend'], ['Net checking', 'Spending budget'], ['Subscription', 'spend'],
-      ['NET HYSA', 'Savings'], ['Gross HYSA', 'checking + HYSA + gas + subscription'], ['RothIRA', 'save'], ['Mom', 'spend'], ['Holiday', 'spend']
+      ['NET HYSA', 'Savings'], ['Gross HYSA', 'checking + HYSA + gas + subscription'], ['RothIRA', 'save'], ['Mom', 'spend'], ['Holiday', 'spend'], ["Mother's Day", 'goal = $150.00'], ["Father's Day", 'goal = $150.00'], ['Halloween', 'goal = $140.00']
     ];
     const specialIncomeRows = {
       1: [['Dad birthday budget', 'spend · goal = $150.00'], ['Meghan birthday budget', 'spend · goal = $25.00']],
@@ -143,6 +202,13 @@
       9: ['Mellisa bday', 'goal = $25.00']
     };
     const incomeFields = ['planned_first', 'actual_first', 'planned_second', 'actual_second'];
+    const excludedFromAutomaticBudgetTags = ['Mom', 'Day Trading', 'Gas', 'Holiday', "Mother's Day", "Father's Day", 'Dad birthday', 'Meghan birthday', 'Julia birthday', 'Mom birthday', 'Dulce birthday', 'Mellisa birthday'];
+    // Statement dates supplied by Capital One. Future cycles fall back to the
+    // regular 8th-to-8th schedule until their statement dates are known.
+    const capitalOneCycleOverrides = {
+      '2026-10': { start: '2026-10-09', end: '2026-11-07' },
+      '2026-11': { start: '2026-11-08', end: '2026-12-08' }
+    };
     let incomeData = {};
     let incomeTrackerData = { entries: [], subscriptions: [] };
     let dayTradingValues = { appreciation: null, total_evaluation: null };
@@ -152,11 +218,17 @@
     let incomeInputEditing = false;
     let netWorthSnapshotLoaded = false;
     let netWorthEditing = false;
+    let netWorthSnapshotDates = new Set();
+    let netWorthCalendarMonth = null;
     const currentYear = new Date().getFullYear();
     const years = Array.from({ length: 7 }, (_, index) => currentYear + 2 - index);
     yearSelect.innerHTML = years.map(year => `<option value="${year}">${year}</option>`).join('');
-    monthSelect.value = savedMonth && [...monthSelect.options].some(option => option.value === savedMonth) ? savedMonth : String(new Date().getMonth());
-    yearSelect.value = savedYear && years.includes(Number(savedYear)) ? savedYear : String(currentYear);
+    function selectCurrentPeriod() {
+      const today = new Date();
+      monthSelect.value = String(today.getMonth());
+      yearSelect.value = String(today.getFullYear());
+    }
+    selectCurrentPeriod();
 
     function priorPeriod() {
       const date = new Date(Number(yearSelect.value), Number(monthSelect.value) - 1, 1);
@@ -174,7 +246,7 @@
 
     function readAccounts() {
       const priorRows = incomeData[storageKey()] || {};
-      const gasDefault = gasBonusFromFirstWtdc(incomeTrackerData.entries.filter(entry => entry.date?.slice(0, 7) === storageKey()));
+      const gasDefault = gasBudgetForPeriod(storageKey());
       const subscriptionDefaults = incomeTrackerData.subscriptions.filter(subscription => subscription.cadence === 'Monthly').reduce((totals, subscription) => {
         const dueDay = Number(subscription.due_date?.slice(8, 10));
         if (dueDay >= 1 && dueDay <= 15) totals.first += Number(subscription.amount);
@@ -225,8 +297,8 @@
       const values = [
         field === 'actual_month' ? grossHysaActualMonth(rows) : grossHysaAmount(rows, field),
         ...(field === 'actual_month'
-          ? ['RothIRA', 'Mom', 'Holiday', 'Mellisa bday', 'Dulce bday', 'Mom birthday budget', 'Dad birthday budget', 'Meghan birthday budget', 'Julia birthday budget'].map(account => actualMonthAmount(rows[account]))
-          : ['RothIRA', 'Mom', 'Holiday', 'Mellisa bday', 'Dulce bday', 'Mom birthday budget', 'Dad birthday budget', 'Meghan birthday budget', 'Julia birthday budget'].map(account => rows[account]?.[field]))
+          ? ['RothIRA', 'Mom', 'Holiday', "Mother's Day", "Father's Day", 'Halloween', 'Mellisa bday', 'Dulce bday', 'Mom birthday budget', 'Dad birthday budget', 'Meghan birthday budget', 'Julia birthday budget'].map(account => actualMonthAmount(rows[account]))
+          : ['RothIRA', 'Mom', 'Holiday', "Mother's Day", "Father's Day", 'Halloween', 'Mellisa bday', 'Dulce bday', 'Mom birthday budget', 'Dad birthday budget', 'Meghan birthday budget', 'Julia birthday budget'].map(account => rows[account]?.[field]))
       ].filter(value => Number.isFinite(parseAmount(value)) && value !== '');
       return values.length ? values.reduce((sum, value) => sum + parseAmount(value), 0) : undefined;
     }
@@ -241,12 +313,88 @@
       };
     }
 
+    function dateKey(year, month, day) {
+      const date = new Date(year, month, day);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatCycleDate(key) {
+      const [year, month, day] = key.split('-').map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function cardDueDate(period) {
+      return dateKey(period.year, period.month + 2, 2);
+    }
+
+    function cardCycle(period, source) {
+      const periodKey = `${period.year}-${String(period.month + 1).padStart(2, '0')}`;
+      const override = source === 'CapitalOne' ? capitalOneCycleOverrides[periodKey] : null;
+      if (override) return {
+        ...override,
+        label: `${formatCycleDate(override.start)} – ${formatCycleDate(override.end)}`,
+        closingDay: Number(override.end.slice(8, 10))
+      };
+      const closingDay = source === 'CapitalOne' ? 8 : 5;
+      const startingDay = source === 'CapitalOne' ? 8 : 6;
+      return {
+        start: dateKey(period.year, period.month, startingDay),
+        end: dateKey(period.year, period.month + 1, closingDay),
+        label: `${formatCycleDate(dateKey(period.year, period.month, startingDay))} – ${formatCycleDate(dateKey(period.year, period.month + 1, closingDay))}`,
+        closingDay
+      };
+    }
+
+    function budgetRecordsForPeriod(period) {
+      const monthStart = dateKey(period.year, period.month, 1);
+      const monthEnd = dateKey(period.year, period.month + 1, 0);
+      return incomeTrackerData.entries.filter(entry =>
+        entry.category === 'Spent' && ['CapitalOne', 'Chase', 'Debit'].includes(entry.source) && entry.date >= monthStart && entry.date <= monthEnd
+      );
+    }
+
+    // GAS is funded from the prior month's GAS allocation.  A tagged gas
+    // purchase counts toward the general spending budget only after that
+    // allocation has been used up, in chronological purchase order.
+    function gasBudgetSpendingAmounts(records, gasBudget = readAccounts().GAS) {
+      let remaining = Number.isFinite(Number(gasBudget)) ? Math.max(0, Number(gasBudget)) : Infinity;
+      return new Map(records.filter(entry => entry.tag === 'Gas').map(entry => {
+        const purchase = Math.max(0, Number(entry.amount) || 0);
+        const excess = Math.max(0, purchase - remaining);
+        remaining = Math.max(0, remaining - purchase);
+        return [entry.id, excess];
+      }));
+    }
+
+    function outsideMonthCycleRecordsForPeriod(period) {
+      const monthStart = dateKey(period.year, period.month, 1);
+      const monthEnd = dateKey(period.year, period.month + 1, 0);
+      const capitalOneCycle = cardCycle(period, 'CapitalOne');
+      const chaseCycle = cardCycle(period, 'Chase');
+      return incomeTrackerData.entries.filter(entry => {
+        if (entry.category !== 'Spent' || !['CapitalOne', 'Chase'].includes(entry.source) || !entry.date || (entry.date >= monthStart && entry.date <= monthEnd)) return false;
+        const cycle = entry.source === 'CapitalOne' ? capitalOneCycle : chaseCycle;
+        return entry.date >= cycle.start && entry.date <= cycle.end;
+      }).map(entry => ({ ...entry, cycle: entry.source === 'CapitalOne' ? capitalOneCycle : chaseCycle }));
+    }
+
     function isHolidaySeason(month) {
       return month >= 7 && month <= 10;
     }
 
+    function isMothersDaySeason(month) { return month >= 2 && month <= 4; }
+    function isFathersDaySeason(month) { return month >= 3 && month <= 5; }
+    function isHalloweenSeason(month) { return month >= 7 && month <= 9; }
+    function occasionGoalKey(occasion, year) { return `personal-finance-${occasion.toLowerCase().replaceAll(/[^a-z]/g, '-')}-goal-${year}`; }
+    function occasionGoal(occasion, year) { const value = localStorage.getItem(occasionGoalKey(occasion, year)); return value ? Number(value) : occasion === 'Halloween' ? 140 : 150; }
+    function ensureOccasionGoal(occasion, month, year, startMonth) { if (month === startMonth && !localStorage.getItem(occasionGoalKey(occasion, year))) localStorage.setItem(occasionGoalKey(occasion, year), String(occasion === 'Halloween' ? 140 : 150)); }
+
     function holidayGoalKey(year) {
       return `personal-finance-holiday-goal-${year}`;
+    }
+
+    function holidayGoalReminderKey(year) {
+      return `personal-finance-holiday-goal-reminder-${year}`;
     }
 
     function holidayGoal(year) {
@@ -255,8 +403,14 @@
     }
 
     function maybePromptHolidayGoal(month, year) {
-      if (month !== 7 || localStorage.getItem(holidayGoalKey(year)) || holidayGoalDialog.open) return;
+      const today = new Date();
+      const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      const augustFirst = `${year}-08-01`;
+      const reminderDate = localStorage.getItem(holidayGoalReminderKey(year));
+      const savedGoal = localStorage.getItem(holidayGoalKey(year));
+      if (month !== 7 || today.getMonth() !== 7 || year !== today.getFullYear() || todayKey < augustFirst || (savedGoal && savedGoal !== 'skipped') || (reminderDate && todayKey < reminderDate) || holidayGoalDialog.open) return;
       holidayGoalAmount.value = '';
+      holidayGoalRemindDays.value = '7';
       holidayGoalDialog.showModal();
     }
 
@@ -321,6 +475,39 @@
       return firstWtdc ? Math.min(91.84, Number(firstWtdc.amount)) : 0;
     }
 
+    function previousMonthKey(period) {
+      const [year, month] = period.split('-').map(Number);
+      const date = new Date(year, month - 2, 1);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function gasSpentInMonth(period) {
+      return incomeTrackerData.entries
+        .filter(entry => entry.category === 'Spent' && entry.tag === 'Gas' && entry.date?.slice(0, 7) === period)
+        .reduce((total, entry) => total + (Number(entry.amount) || 0), 0);
+    }
+
+    function hasGasActivity(period) {
+      return Boolean(incomeData[period]?.GAS) || incomeTrackerData.entries.some(entry =>
+        entry.date?.slice(0, 7) === period && (entry.category === 'WTDC' || (entry.category === 'Spent' && entry.tag === 'Gas'))
+      );
+    }
+
+    // The first-half GAS amount is the new month's allocation plus everything
+    // left from the previous month (or minus its GAS overspending).
+    function gasBudgetForPeriod(period, visited = new Set()) {
+      if (visited.has(period)) return 0;
+      visited.add(period);
+      const savedGas = actualMonthAmount(incomeData[period]?.GAS);
+      if (savedGas !== undefined) return savedGas;
+
+      const base = gasBonusFromFirstWtdc(incomeTrackerData.entries.filter(entry => entry.date?.slice(0, 7) === period));
+      const priorPeriod = previousMonthKey(period);
+      if (!hasGasActivity(priorPeriod)) return base;
+      const carryover = gasBudgetForPeriod(priorPeriod, visited) - gasSpentInMonth(priorPeriod);
+      return Math.round((base + carryover) * 100) / 100;
+    }
+
     function plannedBudget(records, { gasBonus = 0, subscriptionStartDay = 1, subscriptionEndDay = 31 } = {}) {
       const income = records.filter(entry => entry.category !== 'Spent' && entry.category !== 'GasBonus');
       const total = income.reduce((sum, entry) => sum + Number(entry.amount), 0);
@@ -353,14 +540,18 @@
         const day = Number(entry.date?.slice(8, 10));
         return day >= 16;
       });
-      const monthGasBonus = gasBonusFromFirstWtdc(monthRecords);
-      const firstBudget = plannedBudget(firstRecords, { gasBonus: monthGasBonus, subscriptionEndDay: 15 });
+      const monthGasBudget = gasBudgetForPeriod(key);
+      const firstBudget = plannedBudget(firstRecords, { gasBonus: monthGasBudget, subscriptionEndDay: 15 });
       const secondBudget = plannedBudget(secondRecords, { subscriptionStartDay: 16 });
-      const monthBudget = plannedBudget(monthRecords, { gasBonus: monthGasBonus });
+      const monthBudget = plannedBudget(monthRecords, { gasBonus: monthGasBudget });
       secondBudget.Mom = monthBudget.Mom - firstBudget.Mom;
-      secondBudget['Net checking'] = Math.max(secondBudget['Net checking'], 150);
-      secondBudget.GAS = secondBudget['Net Income'] - secondBudget['Net checking'] - secondBudget.Subscription
-        - secondBudget['NET HYSA'] - secondBudget.RothIRA - secondBudget.Mom;
+      // The checking minimum is funded only by income received in this half.
+      // GAS is never used to represent an unfunded shortfall.
+      secondBudget['Net checking'] = secondBudget['Net Income'] > 0
+        ? Math.max(secondBudget['Net checking'], 150)
+        : 0;
+      secondBudget.GAS = Math.max(0, secondBudget['Net Income'] - secondBudget['Net checking'] - secondBudget.Subscription
+        - secondBudget['NET HYSA'] - secondBudget.RothIRA - secondBudget.Mom);
       const accountsWithPlans = new Set([...Object.keys(firstBudget), ...Object.keys(secondBudget)]);
       return Object.fromEntries([...accountsWithPlans].map(account => [account, {
         planned_first: firstBudget[account],
@@ -379,7 +570,7 @@
         rows['Net Income'].actual_first = rows['Net Income'].planned_first;
         rows['Net Income'].actual_second = rows['Net Income'].planned_second;
       }
-      ['GAS', 'Subscription'].forEach(account => {
+      ['Subscription'].forEach(account => {
         if (rows[account]) rows[account].actual_first = rows[account].planned_first;
       });
       if (rows.Subscription) rows.Subscription.actual_second = rows.Subscription.planned_second;
@@ -404,9 +595,10 @@
       document.getElementById('amountHeading').textContent = `Actual ${monthName} Amount (1–30)`;
       document.getElementById('accountRows').innerHTML = [
         `<tr class="income-row"><th scope="row">${monthName} Income</th><td>${formatAmount(values.income)}</td><td>${formatIncomePercent(values.income, values.income)}</td></tr>`,
-        ...accounts.filter(account => (account !== 'Mellisa bday' || Number(monthSelect.value) === 10) && (account !== 'Dulce bday' || Number(monthSelect.value) === 8) && (account !== 'Mom birthday budget' || Number(monthSelect.value) === 7) && (account !== 'Julia birthday budget' || Number(monthSelect.value) === 5) && (!['Dad birthday budget', 'Meghan birthday budget'].includes(account) || Number(monthSelect.value) === 2) && (account !== 'Holiday' || isHolidaySeason(priorPeriod().month))).map(account => `<tr><th scope="row">${account}</th><td>${formatAmount(values[account])}</td><td>${formatIncomePercent(values[account], values.income)}</td></tr>`)
+        ...accounts.filter(account => (account !== 'Mellisa bday' || Number(monthSelect.value) === 10) && (account !== 'Dulce bday' || Number(monthSelect.value) === 8) && (account !== 'Mom birthday budget' || Number(monthSelect.value) === 7) && (account !== 'Julia birthday budget' || Number(monthSelect.value) === 5) && (!['Dad birthday budget', 'Meghan birthday budget'].includes(account) || Number(monthSelect.value) === 2) && (account !== 'Holiday' || isHolidaySeason(priorPeriod().month)) && (account !== "Mother's Day" || isMothersDaySeason(priorPeriod().month)) && (account !== "Father's Day" || isFathersDaySeason(priorPeriod().month)) && (account !== 'Halloween' || isHalloweenSeason(priorPeriod().month))).map(account => `<tr><th scope="row">${account}</th><td>${formatAmount(values[account])}</td><td>${formatIncomePercent(values[account], values.income)}</td></tr>`)
       ].join('');
       renderBudgetEntries();
+      renderOccasionFunds();
       renderIncomeInput();
     }
 
@@ -418,6 +610,33 @@
       return Number.isFinite(parseAmount(value)) && parseAmount(income) > 0
         ? `${(parseAmount(value) / parseAmount(income) * 100).toFixed(1)}%`
         : '—';
+    }
+
+    function renderOccasionFunds() {
+      const year = Number(yearSelect.value);
+      const funds = occasionFundRecords(year);
+      document.getElementById('occasionFundRows').innerHTML = funds.map(fund => {
+        return `<tr><th scope="row">${fund.name}</th><td>${fund.goal === undefined ? '—' : formatAmount(fund.goal)}</td><td>${formatAmount(fund.saved)}</td><td>${formatAmount(fund.spent)}</td><td class="${fund.remaining < 0 ? 'negative' : 'positive'}">${formatAmount(fund.remaining)}</td></tr>`;
+      }).join('');
+    }
+
+    function occasionFundRecords(year) {
+      const funds = [
+        { name: 'Christmas Fund', account: 'Holiday', tag: 'Holiday', start: 8, end: 11, goal: holidayGoal(year) },
+        { name: "Mother's Day", start: 3, end: 5 },
+        { name: "Father's Day", start: 4, end: 6 },
+        { name: 'Halloween', start: 8, end: 10 }
+      ];
+      return funds.map(fund => {
+        const saved = Object.entries(incomeData).reduce((total, [period, rows]) => {
+          const [entryYear, month] = period.split('-').map(Number);
+          return total + (entryYear === year && month >= fund.start && month <= fund.end ? Number(actualMonthAmount(rows[fund.account || fund.name])) || 0 : 0);
+        }, 0);
+        const spent = incomeTrackerData.entries.reduce((total, entry) => total + (entry.category === 'Spent' && entry.tag === (fund.tag || fund.name) && entry.date?.startsWith(`${year}-`) ? Number(entry.amount) || 0 : 0), 0);
+        const goal = fund.account ? fund.goal : occasionGoal(fund.name, year);
+        const remaining = ['Father\'s Day', 'Halloween'].includes(fund.name) ? 0 : saved - spent;
+        return { name: fund.name, goal, saved, spent, remaining };
+      });
     }
 
     function escapeHtml(value) {
@@ -458,9 +677,54 @@
         : 'Select a snapshot date to show the HYSA end-of-month calculation.';
     }
 
+    function localDateKey(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function renderNetWorthDatePicker() {
+      const selectedDate = netWorthDateInput.value;
+      const selected = selectedDate ? new Date(`${selectedDate}T00:00:00`) : new Date();
+      if (!netWorthCalendarMonth) netWorthCalendarMonth = new Date(selected.getFullYear(), selected.getMonth(), 1);
+      netWorthDatePicker.textContent = selectedDate ? shortDate(selectedDate) : 'Choose date';
+      netWorthDatePicker.setAttribute('aria-label', selectedDate ? `Net worth date: ${shortDate(selectedDate)}` : 'Choose net worth date');
+      const year = netWorthCalendarMonth.getFullYear();
+      const month = netWorthCalendarMonth.getMonth();
+      const firstDay = new Date(year, month, 1).getDay();
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      const today = localDateKey();
+      const cells = [];
+      for (let index = 0; index < firstDay; index++) cells.push('<span aria-hidden="true"></span>');
+      for (let day = 1; day <= lastDay; day++) {
+        const key = dateKey(year, month, day);
+        const disabled = key > today || (key < today && !netWorthSnapshotDates.has(key));
+        const classes = `${key === selectedDate ? 'is-selected' : ''}`;
+        const current = key === today ? ' aria-current="date"' : '';
+        const title = key > today ? 'Future dates are unavailable' : disabled ? 'No saved snapshot for this past date' : shortDate(key);
+        cells.push(`<button type="button" data-net-worth-date="${key}" class="${classes}"${current}${disabled ? ' disabled' : ''} title="${title}">${day}</button>`);
+      }
+      netWorthCalendar.innerHTML = `<div class="net-worth-calendar__nav"><button type="button" data-net-worth-calendar-nav="-1" aria-label="Previous month">‹</button><strong>${netWorthCalendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</strong><button type="button" data-net-worth-calendar-nav="1" aria-label="Next month">›</button><button type="button" data-net-worth-calendar-today>Today</button></div><div class="net-worth-calendar__weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="net-worth-calendar__days">${cells.join('')}</div>`;
+      netWorthCalendar.querySelectorAll('[data-net-worth-date]').forEach(button => button.addEventListener('click', () => selectNetWorthDate(button.dataset.netWorthDate)));
+      netWorthCalendar.querySelectorAll('[data-net-worth-calendar-nav]').forEach(button => button.addEventListener('click', () => {
+        netWorthCalendarMonth = new Date(year, month + Number(button.dataset.netWorthCalendarNav), 1);
+        renderNetWorthDatePicker();
+      }));
+      netWorthCalendar.querySelector('[data-net-worth-calendar-today]').addEventListener('click', () => selectNetWorthDate(today));
+    }
+
+    function selectNetWorthDate(date) {
+      netWorthDateInput.value = date;
+      netWorthCalendarMonth = new Date(`${date}T00:00:00`);
+      netWorthCalendar.hidden = true;
+      netWorthDatePicker.setAttribute('aria-expanded', 'false');
+      renderNetWorthDatePicker();
+      loadNetWorth(date);
+    }
+
     function populateNetWorth(snapshot) {
       const record = snapshot || defaultNetWorth;
-      document.getElementById('netWorthDate').value = record.date;
+      netWorthDateInput.value = record.date;
+      netWorthCalendarMonth = new Date(`${record.date}T00:00:00`);
+      renderNetWorthDatePicker();
       updateHysaCalculationTip(record.date);
       document.querySelectorAll('[data-net-worth]').forEach(input => {
         const [account, field] = input.dataset.netWorth.split('.');
@@ -477,10 +741,11 @@
     }
 
     function updateNetWorthActions() {
-      const valuesAreEditable = !netWorthSnapshotLoaded || netWorthEditing;
+      const dateIsPast = Boolean(netWorthDateInput.value && netWorthDateInput.value < localDateKey());
+      const valuesAreEditable = !dateIsPast && (!netWorthSnapshotLoaded || netWorthEditing);
       document.querySelectorAll('[data-net-worth]').forEach(input => { input.readOnly = !valuesAreEditable; });
-      saveNetWorthButton.disabled = netWorthSnapshotLoaded && !netWorthEditing;
-      editNetWorthButton.disabled = !netWorthSnapshotLoaded || netWorthEditing;
+      saveNetWorthButton.disabled = dateIsPast || (netWorthSnapshotLoaded && !netWorthEditing);
+      editNetWorthButton.disabled = dateIsPast || !netWorthSnapshotLoaded || netWorthEditing;
     }
 
     function calculatedNetWorthTotal(account) {
@@ -557,13 +822,16 @@
       try {
         const response = await fetch(`/api/net-worth${date ? `?date=${encodeURIComponent(date)}` : ''}`);
         if (!response.ok) throw Error('Unable to load net worth');
-        const snapshot = (await response.json()).snapshot;
+        const data = await response.json();
+        netWorthSnapshotDates = new Set(data.snapshot_dates || []);
+        const snapshot = data.snapshot;
+        renderNetWorthDatePicker();
         if (snapshot) {
           populateNetWorth(snapshot);
           netWorthSnapshotLoaded = true;
           netWorthEditing = false;
           updateNetWorthActions();
-          document.getElementById('netWorthStatus').textContent = `Showing saved snapshot for ${shortDate(snapshot.date)}.`;
+          document.getElementById('netWorthStatus').textContent = `Showing saved snapshot for ${shortDate(snapshot.date)}.${snapshot.date < localDateKey() ? ' Past snapshots are locked.' : ''}`;
         } else if (date) {
           populateNetWorth({ date, values: {} });
           netWorthSnapshotLoaded = false;
@@ -591,10 +859,16 @@
         document.getElementById('netWorthStatus').textContent = 'Enter a valid date and valid numbers before saving.';
         return;
       }
+      if (payload.date < localDateKey()) {
+        document.getElementById('netWorthStatus').textContent = 'Past net worth snapshots are locked and cannot be edited.';
+        return;
+      }
       try {
         const response = await fetch('/api/net-worth', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await response.json();
         if (!response.ok) throw Error(data.error || 'Unable to save net worth');
+        netWorthSnapshotDates.add(payload.date);
+        renderNetWorthDatePicker();
         netWorthSnapshotLoaded = true;
         netWorthEditing = false;
         updateNetWorthActions();
@@ -605,15 +879,16 @@
     }
 
     function renderBudgetEntries() {
-      const period = currentIncomePeriod().key;
-      const records = incomeTrackerData.entries
-        .filter(entry => entry.category === 'Spent' && entry.date?.slice(0, 7) === period && ['CapitalOne', 'Chase', 'Debit'].includes(entry.source))
+      const period = currentIncomePeriod();
+      const records = budgetRecordsForPeriod(period)
         .sort((left, right) => left.date.localeCompare(right.date) || left.description.localeCompare(right.description));
+      const gasBudgetAmounts = gasBudgetSpendingAmounts(records);
       const amount = entry => Number(entry.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const sourceAmount = (entry, source) => entry.source === source ? amount(entry) : '';
       const budgetEntry = entry => Number.isFinite(Number(entry.budget_amount)) && entry.budget_amount !== null && entry.budget_amount !== ''
         ? Number(entry.budget_amount)
-        : !['Mom', 'Day Trading', 'Gas'].includes(entry.tag) ? Number(entry.amount) : null;
+        : entry.tag === 'Gas' ? gasBudgetAmounts.get(entry.id) || null
+        : !excludedFromAutomaticBudgetTags.includes(entry.tag) ? Number(entry.amount) : null;
       const totalFor = value => records.reduce((total, entry) => {
         const amount = value(entry);
         return total + (Number.isFinite(amount) ? amount : 0);
@@ -621,13 +896,17 @@
       document.getElementById('budgetEntriesEmpty').hidden = records.length > 0;
       document.getElementById('budgetEntryRows').innerHTML = records.map(entry => {
         const value = budgetEntry(entry);
-        return `<tr><td>${escapeHtml(shortDate(entry.date))}</td><th scope="row">${escapeHtml(entry.description)}</th><td>${sourceAmount(entry, 'CapitalOne')}</td><td>${sourceAmount(entry, 'Chase')}</td><td>${sourceAmount(entry, 'Debit')}</td><td><span class="budget-value">${value === null ? '—' : amount({ amount: value })}<button class="budget-edit" type="button" data-entry-id="${escapeHtml(entry.id)}" aria-label="Edit budget spending for ${escapeHtml(entry.description)}" title="Edit budget spending">✎</button></span></td></tr>`;
+        const tag = entry.tag ? `<span class="entry-tag entry-tag--${escapeHtml(entry.tag.toLowerCase().replace(/\s+/g, '-'))}${entry.resolved ? ' entry-tag--resolved' : ''}">${escapeHtml(entry.tag)}${entry.resolved ? ' · Resolved' : ''}</span>` : '';
+        return `<tr><td>${escapeHtml(shortDate(entry.date))}</td><th scope="row">${escapeHtml(entry.description)}${tag}</th><td>${sourceAmount(entry, 'CapitalOne')}</td><td>${sourceAmount(entry, 'Chase')}</td><td>${sourceAmount(entry, 'Debit')}</td><td><span class="budget-value">${value === null ? '—' : amount({ amount: value })}<button class="budget-edit" type="button" data-entry-id="${escapeHtml(entry.id)}" aria-label="Edit budget spending for ${escapeHtml(entry.description)}" title="Edit budget spending"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></span></td></tr>`;
       }).join('');
       const capitalOneTotal = totalFor(entry => entry.source === 'CapitalOne' ? Number(entry.amount) : null);
       const chaseTotal = totalFor(entry => entry.source === 'Chase' ? Number(entry.amount) : null);
       const debitTotal = totalFor(entry => entry.source === 'Debit' ? Number(entry.amount) : null);
       const budgetSpendingTotal = totalFor(budgetEntry);
-      const spendingBudget = actualMonthAmount(incomeData[period]?.['Net checking']);
+      // Match the Monthly accounts table exactly. That table is intentionally
+      // one month behind the selector, so use its resolved account values
+      // rather than the Income input period.
+      const spendingBudget = readAccounts()['Net checking'];
       const hasSpendingBudget = Number.isFinite(Number(spendingBudget)) && spendingBudget !== '';
       const summaryAmount = value => {
         const number = Number(value);
@@ -647,8 +926,33 @@
       setSummaryAmount(document.getElementById('totalCreditSpent'), capitalOneTotal + chaseTotal);
       setSummaryAmount(document.getElementById('spendingBudget'), hasSpendingBudget ? spendingBudget : null);
       setSummaryAmount(document.getElementById('budgetRemaining'), hasSpendingBudget ? Number(spendingBudget) - budgetSpendingTotal : null);
+      renderCycleReference(period);
       positionSummaryValues();
       document.querySelectorAll('.budget-edit').forEach(button => button.addEventListener('click', () => editBudgetAmount(button.dataset.entryId)));
+    }
+
+    function renderCycleReference(period) {
+      const referenceRows = document.getElementById('cycleReferenceRows');
+      const entries = outsideMonthCycleRecordsForPeriod(period)
+        .sort((left, right) => left.date.localeCompare(right.date) || left.description.localeCompare(right.description));
+      referenceRows.hidden = entries.length === 0;
+      if (!entries.length) return;
+      const name = monthSelect.options[monthSelect.selectedIndex].text;
+      const amount = value => Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const currency = value => Number(value).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+      const capitalOneTotal = entries.filter(entry => entry.source === 'CapitalOne').reduce((total, entry) => total + Number(entry.amount), 0);
+      const chaseTotal = entries.filter(entry => entry.source === 'Chase').reduce((total, entry) => total + Number(entry.amount), 0);
+      const referenceTotal = capitalOneTotal + chaseTotal;
+      referenceRows.innerHTML = `<tr class="cycle-note"><td colspan="6"><button class="cycle-reference-toggle" type="button" aria-expanded="false"><span class="cycle-reference-arrow" aria-hidden="true">›</span><span>Also in these card cycles · shown for context only, not included in the ${escapeHtml(name)} budget</span></button></td></tr>${entries.map(entry => {
+        const tagSlug = entry.tag?.toLowerCase().replace(/\s+/g, '-');
+        const tag = entry.tag ? `<span class="entry-tag entry-tag--${escapeHtml(tagSlug)}">${escapeHtml(entry.tag)}</span>` : '';
+        return `<tr class="cycle-reference-row" data-cycle-reference-detail hidden><td>${escapeHtml(shortDate(entry.date))}</td><th scope="row">${escapeHtml(entry.description)}${tag}</th><td>${entry.source === 'CapitalOne' ? amount(entry.amount) : ''}</td><td>${entry.source === 'Chase' ? amount(entry.amount) : ''}</td><td></td><td>—</td></tr>`;
+      }).join('')}<tr class="cycle-reference-total" data-cycle-reference-detail hidden><th scope="row" colspan="2">Earlier-statement total</th><td>${currency(capitalOneTotal)}</td><td>${currency(chaseTotal)}</td><td></td><td>${currency(referenceTotal)}</td></tr>`;
+      referenceRows.querySelector('.cycle-reference-toggle').addEventListener('click', event => {
+        const expanded = event.currentTarget.getAttribute('aria-expanded') === 'true';
+        event.currentTarget.setAttribute('aria-expanded', String(!expanded));
+        referenceRows.querySelectorAll('[data-cycle-reference-detail]').forEach(row => row.hidden = expanded);
+      });
     }
 
     function positionSummaryValues() {
@@ -670,17 +974,41 @@
     async function editBudgetAmount(entryId) {
       const entry = incomeTrackerData.entries.find(item => item.id === entryId);
       if (!entry) return;
-      const defaultValue = !['Mom', 'Day Trading', 'Gas'].includes(entry.tag) ? Number(entry.amount) : '';
-      const currentValue = entry.budget_amount ?? defaultValue;
-      const nextValue = prompt(`Budget Spending for ${entry.description}\nLeave blank to restore the automatic value.`, currentValue);
-      if (nextValue === null) return;
-      const cleaned = nextValue.trim().replace(/^\$/, '');
+      const records = budgetRecordsForPeriod(currentIncomePeriod())
+        .sort((left, right) => left.date.localeCompare(right.date) || left.description.localeCompare(right.description));
+      const gasBudgetAmounts = gasBudgetSpendingAmounts(records);
+      const defaultValue = entry.tag === 'Gas' ? gasBudgetAmounts.get(entry.id) || null
+        : !excludedFromAutomaticBudgetTags.includes(entry.tag) ? Number(entry.amount) : null;
+      budgetSpendDialog.dataset.entryId = entry.id;
+      budgetSpendDialog.dataset.entryAmount = String(entry.amount);
+      budgetSpendMerchant.textContent = `${entry.description} · ${shortDate(entry.date)}`;
+      budgetSpendAmount.value = entry.budget_amount ?? '';
+      budgetSplitPeople.value = '2';
+      budgetSplitResult.hidden = true;
+      budgetSplitResult.textContent = '';
+      budgetSpendHint.textContent = defaultValue === null
+        ? entry.tag === 'Gas' ? 'This purchase is covered by the prior month’s GAS allocation. Enter an amount only if you want to include it.' : ''
+        : `Automatic amount: ${defaultValue.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}. Leave the field blank to use it.`;
+      budgetSpendError.hidden = true;
+      budgetSpendError.textContent = '';
+      budgetSpendDialog.showModal();
+      requestAnimationFrame(() => budgetSpendAmount.focus());
+    }
+
+    async function saveBudgetAmount(entryId, rawValue) {
+      const entry = incomeTrackerData.entries.find(item => item.id === entryId);
+      if (!entry) return;
+      const cleaned = rawValue.trim().replace(/^\$/, '');
       if (cleaned && (!Number.isFinite(Number(cleaned)) || Number(cleaned) < 0)) {
-        alert('Enter a non-negative amount or leave the value blank.');
+        budgetSpendError.textContent = 'Enter a non-negative amount or leave the field blank.';
+        budgetSpendError.hidden = false;
+        budgetSpendAmount.focus();
         return;
       }
       const previousValue = entry.budget_amount;
       entry.budget_amount = cleaned === '' ? null : Number(cleaned);
+      budgetSpendSave.disabled = true;
+      budgetSpendSave.textContent = 'Saving…';
       try {
         const response = await fetch('/api/income-tracker', {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -692,10 +1020,15 @@
         }
         await vault.storeJSON('/api/income-tracker', { ...incomeTrackerData, can_edit: true });
         renderBudgetEntries();
+        budgetSpendDialog.close('save');
       } catch (error) {
         entry.budget_amount = previousValue;
-        alert(error.message);
+        budgetSpendError.textContent = error.message;
+        budgetSpendError.hidden = false;
         renderBudgetEntries();
+      } finally {
+        budgetSpendSave.disabled = false;
+        budgetSpendSave.textContent = 'Save amount';
       }
     }
 
@@ -706,14 +1039,16 @@
       const inputsAreEditable = !hasSavedInput || incomeInputEditing;
       const values = incomeRowsForDisplay(incomeData[key] || {});
       const goal = holidayGoal(year);
-      document.getElementById('incomeNote').textContent = `${monthName} ${year}: 1–15 and 16-31${isHolidaySeason(month) && goal !== undefined ? `. Holiday goal: ${formatAmount(goal)}.` : ''}`;
+      ensureOccasionGoal("Mother's Day", month, year, 2); ensureOccasionGoal("Father's Day", month, year, 3); ensureOccasionGoal('Halloween', month, year, 7);
+      const occasionNotes = [isHolidaySeason(month) && goal !== undefined ? `Christmas Fund goal: ${formatAmount(goal)}` : '', isMothersDaySeason(month) ? `Mother's Day goal: ${formatAmount(occasionGoal("Mother's Day", year))}` : '', isFathersDaySeason(month) ? `Father's Day goal: ${formatAmount(occasionGoal("Father's Day", year))}` : '', isHalloweenSeason(month) ? `Halloween goal: ${formatAmount(occasionGoal('Halloween', year))}` : ''].filter(Boolean);
+      document.getElementById('incomeNote').textContent = `${monthName} ${year}: 1–15 and 16-31${occasionNotes.length ? `. ${occasionNotes.join('. ')}.` : ''}`;
       document.getElementById('incomeActualHeading').innerHTML = `Actual ${monthName} Amount<br>(1–30)`;
-      const rowsToRender = [...incomeRows, ...(specialIncomeRows[month] ? (Array.isArray(specialIncomeRows[month][0]) ? specialIncomeRows[month] : [specialIncomeRows[month]]) : [])];
+      const rowsToRender = [...incomeRows.filter(([account]) => (account !== 'Holiday' || isHolidaySeason(month)) && (account !== "Mother's Day" || isMothersDaySeason(month)) && (account !== "Father's Day" || isFathersDaySeason(month)) && (account !== 'Halloween' || isHalloweenSeason(month))), ...(specialIncomeRows[month] ? (Array.isArray(specialIncomeRows[month][0]) ? specialIncomeRows[month] : [specialIncomeRows[month]]) : [])];
       document.getElementById('incomeRows').innerHTML = rowsToRender.map(([account, category]) => {
         const row = values[account] || {};
         if (account === 'Gross HYSA') return `<tr class="income-row" data-account="${account}"><th scope="row">${account}</th><td>${category}</td>${incomeFields.map(field => `<td data-field="${field}">${formatAmount(grossHysaAmount(values, field))}</td>`).join('')}<td data-field="actual_month">${formatAmount(grossHysaActualMonth(values))}</td></tr>`;
         const isNetIncome = account === 'Net Income';
-        const isFixedActualFirst = account === 'GAS' || account === 'Subscription';
+        const isFixedActualFirst = account === 'Subscription';
         const isFixedActualSecond = account === 'Subscription';
         return `<tr data-account="${account}"><th scope="row">${account}</th><td>${category}</td>${incomeFields.map(field => field === 'planned_first' || field === 'planned_second' ? `<td data-field="${field}">${formatAmount(row[field])}</td>` : isNetIncome || (isFixedActualFirst && field === 'actual_first') || (isFixedActualSecond && field === 'actual_second') ? `<td data-field="${field}" data-value="${inputValue(row[field])}">${formatAmount(row[field])}</td>` : `<td><input data-account="${account}" data-field="${field}" type="text" inputmode="decimal" required aria-label="${account} ${field.replaceAll('_', ' ')}" value="${inputValue(row[field])}" placeholder="$0.00"${inputsAreEditable ? '' : ' readonly'}></td>`).join('')}<td data-field="actual_month">${formatAmount(actualMonthAmount(row))}</td></tr>`;
       }).join('') + `<tr class="total-row" data-account="Total"><th scope="row">Total</th><td>Gross HYSA + savings and spending categories</td>${incomeFields.map(field => `<td data-field="${field}">${formatAmount(totalAmount(values, field))}</td>`).join('')}<td data-field="actual_month">${formatAmount(totalAmount(values, 'actual_month'))}</td></tr>`;
@@ -746,7 +1081,6 @@
       const calculatedRows = incomeRowsForDisplay({});
       const calculatedActualFields = {
         'Net Income': ['actual_first', 'actual_second'],
-        GAS: ['actual_first'],
         Subscription: ['actual_first', 'actual_second']
       };
       Object.entries(calculatedActualFields).forEach(([account, fields]) => fields.forEach(field => {
@@ -778,6 +1112,7 @@
         if (!response.ok) throw new Error('Unable to save');
         await vault.storeJSON('/api/income-inputs', { values: incomeData });
         incomeInputEditing = false;
+        renderOccasionFunds();
         renderIncomeInput();
         document.getElementById('incomeNote').textContent = `Saved ${monthName} ${year} income input.`;
         updateRemoveButton();
@@ -850,22 +1185,239 @@
     function updateMonth() {
       const name = monthSelect.options[monthSelect.selectedIndex].text;
       const currentMonth = Number(monthSelect.value);
-      const dueMonth = monthSelect.options[(Number(monthSelect.value) + 2) % monthSelect.options.length].text;
-      const nextMonth = monthSelect.options[(currentMonth + 1) % monthSelect.options.length].text;
-      const budgetPeriod = (startDay, endDay) => `${name} ${startDay} – ${nextMonth} ${endDay}`;
-      monthDescription.textContent = `${name} ${yearSelect.value} overview`;
-      document.getElementById('capitalOneDueMonth').textContent = dueMonth;
-      document.getElementById('chaseDueMonth').textContent = dueMonth;
-      document.getElementById('capitalOneBudgetPeriod').textContent = budgetPeriod(9, 7);
-      document.getElementById('chaseBudgetPeriod').textContent = budgetPeriod(6, 5);
-      document.getElementById('budgetSpendingPeriod').textContent = budgetPeriod(9, 7);
-      localStorage.setItem('personal-finance-month', monthSelect.value);
-      localStorage.setItem('personal-finance-year', yearSelect.value);
+      const year = Number(yearSelect.value);
+      const period = { month: currentMonth, year };
+      const capitalOneCycle = cardCycle(period, 'CapitalOne');
+      const chaseCycle = cardCycle(period, 'Chase');
+      const dueDate = cardDueDate(period);
+      const debitStart = dateKey(year, currentMonth, 1);
+      const debitEnd = dateKey(year, currentMonth + 1, 0);
+      monthDescription.textContent = `${name} ${year} budget · purchases dated in ${name}`;
+      document.getElementById('capitalOneDueMonth').textContent = `Due ${formatCycleDate(dueDate)}`;
+      document.getElementById('chaseDueMonth').textContent = `Due ${formatCycleDate(dueDate)}`;
+      document.getElementById('capitalOneBudgetPeriod').textContent = capitalOneCycle.label;
+      document.getElementById('chaseBudgetPeriod').textContent = chaseCycle.label;
+      document.getElementById('debitBudgetPeriod').textContent = `${formatCycleDate(debitStart)} – ${formatCycleDate(debitEnd)}`;
+      document.getElementById('budgetSpendingPeriod').textContent = `${name} ${year} budget`;
       renderAccounts();
+    }
+
+    function excelEscape(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[character]));
+    }
+
+    function excelColumn(index) {
+      let column = '';
+      for (let value = index + 1; value; value = Math.floor((value - 1) / 26)) column = String.fromCharCode(65 + (value - 1) % 26) + column;
+      return column;
+    }
+
+    function excelSheetXml(rows, tables = [], merges = []) {
+      const rowXml = rows.map((row, rowIndex) => {
+        const isSpacer = row.every(value => (value && typeof value === 'object' && Object.hasOwn(value, 'value') ? value.value : value) === '');
+        return `<row r="${rowIndex + 1}"${isSpacer ? ' ht="30" customHeight="1"' : ''}>${row.map((value, columnIndex) => {
+        const reference = `${excelColumn(columnIndex)}${rowIndex + 1}`;
+        const cell = value && typeof value === 'object' && Object.hasOwn(value, 'value') ? value : { value, style: 0 };
+        const style = cell.style ? ` s="${cell.style}"` : '';
+        return typeof cell.value === 'number' && Number.isFinite(cell.value)
+          ? `<c r="${reference}"${style}><v>${cell.value}</v></c>`
+          : `<c r="${reference}"${style} t="inlineStr"><is><t>${excelEscape(cell.value)}</t></is></c>`;
+        }).join('')}</row>`;
+      }).join('');
+      const tableParts = tables.length ? `<tableParts count="${tables.length}">${tables.map((_, index) => `<tablePart r:id="rId${index + 1}"/>`).join('')}</tableParts>` : '';
+      const mergeCells = merges.length ? `<mergeCells count="${merges.length}">${merges.map(ref => `<mergeCell ref="${ref}"/>`).join('')}</mergeCells>` : '';
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="2" width="28" customWidth="1"/><col min="3" max="7" width="22" customWidth="1"/></cols><sheetData>${rowXml}</sheetData>${mergeCells}${tableParts}</worksheet>`;
+    }
+
+    function excelCell(value, style = 0) { return { value: value ?? '', style }; }
+
+    function excelTableXml({ id, name, ref, headers, styleName }) {
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="${id}" name="${excelEscape(name)}" displayName="${excelEscape(name)}" ref="${ref}"><autoFilter ref="${ref}"/><tableColumns count="${headers.length}">${headers.map((header, index) => `<tableColumn id="${index + 1}" name="${excelEscape(header)}"/>`).join('')}</tableColumns><tableStyleInfo name="${styleName}" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>`;
+    }
+
+    const excelCrcTable = (() => {
+      const table = new Uint32Array(256);
+      for (let index = 0; index < 256; index++) {
+        let value = index;
+        for (let bit = 0; bit < 8; bit++) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+        table[index] = value >>> 0;
+      }
+      return table;
+    })();
+
+    function excelCrc32(bytes) {
+      let value = 0xffffffff;
+      for (const byte of bytes) value = excelCrcTable[(value ^ byte) & 0xff] ^ (value >>> 8);
+      return (value ^ 0xffffffff) >>> 0;
+    }
+
+    function excelZip(entries) {
+      const encoder = new TextEncoder();
+      const chunks = [];
+      const centralDirectory = [];
+      let offset = 0;
+      const uint16 = value => new Uint8Array([value & 0xff, value >>> 8 & 0xff]);
+      const uint32 = value => new Uint8Array([value & 0xff, value >>> 8 & 0xff, value >>> 16 & 0xff, value >>> 24 & 0xff]);
+      const join = parts => {
+        const output = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
+        let position = 0;
+        parts.forEach(part => { output.set(part, position); position += part.length; });
+        return output;
+      };
+      entries.forEach(({ name, content }) => {
+        const filename = encoder.encode(name);
+        const data = encoder.encode(content);
+        const crc = excelCrc32(data);
+        const localHeader = join([uint32(0x04034b50), uint16(20), uint16(0), uint16(0), uint16(0), uint16(0), uint32(crc), uint32(data.length), uint32(data.length), uint16(filename.length), uint16(0), filename]);
+        chunks.push(localHeader, data);
+        centralDirectory.push(join([uint32(0x02014b50), uint16(20), uint16(20), uint16(0), uint16(0), uint16(0), uint16(0), uint32(crc), uint32(data.length), uint32(data.length), uint16(filename.length), uint16(0), uint16(0), uint16(0), uint16(0), uint32(0), uint32(offset), filename]));
+        offset += localHeader.length + data.length;
+      });
+      const directory = join(centralDirectory);
+      chunks.push(directory, join([uint32(0x06054b50), uint16(0), uint16(0), uint16(entries.length), uint16(entries.length), uint32(directory.length), uint32(offset), uint16(0)]));
+      return join(chunks);
+    }
+
+    async function latestNetWorthSnapshotForMonth(period) {
+      try {
+        const response = await fetch(`/api/net-worth?month=${encodeURIComponent(period)}`);
+        if (!response.ok) throw Error('Unable to load net worth snapshot');
+        return (await response.json()).snapshot;
+      } catch {
+        return null;
+      }
+    }
+
+    async function exportPersonalFinances() {
+      const { month: accountMonth, year: accountYear } = priorPeriod();
+      const { month, year, key } = currentIncomePeriod();
+      const accountsValues = readAccounts();
+      const visibleAccounts = accounts.filter(account => (account !== 'Mellisa bday' || month === 10) && (account !== 'Dulce bday' || month === 8) && (account !== 'Mom birthday budget' || month === 7) && (account !== 'Julia birthday budget' || month === 5) && (!['Dad birthday budget', 'Meghan birthday budget'].includes(account) || month === 2) && (account !== 'Holiday' || isHolidaySeason(accountMonth)) && (account !== "Mother's Day" || isMothersDaySeason(accountMonth)) && (account !== "Father's Day" || isFathersDaySeason(accountMonth)) && (account !== 'Halloween' || isHalloweenSeason(accountMonth)));
+      const incomeValues = incomeRowsForDisplay(incomeData[key] || {});
+      const inputRows = [...incomeRows.filter(([account]) => (account !== 'Holiday' || isHolidaySeason(month)) && (account !== "Mother's Day" || isMothersDaySeason(month)) && (account !== "Father's Day" || isFathersDaySeason(month)) && (account !== 'Halloween' || isHalloweenSeason(month))), ...(specialIncomeRows[month] ? (Array.isArray(specialIncomeRows[month][0]) ? specialIncomeRows[month] : [specialIncomeRows[month]]) : [])];
+      const budgetPeriod = { month, year, key };
+      const capitalOneCycle = cardCycle(budgetPeriod, 'CapitalOne');
+      const chaseCycle = cardCycle(budgetPeriod, 'Chase');
+      const dueDate = cardDueDate(budgetPeriod);
+      const spendingRecords = budgetRecordsForPeriod(budgetPeriod)
+        .sort((left, right) => left.date.localeCompare(right.date) || left.description.localeCompare(right.description));
+      const gasBudgetAmounts = gasBudgetSpendingAmounts(spendingRecords, accountsValues.GAS);
+      const budgetValue = entry => Number.isFinite(Number(entry.budget_amount)) && entry.budget_amount !== null && entry.budget_amount !== ''
+        ? Number(entry.budget_amount)
+        : entry.tag === 'Gas' ? gasBudgetAmounts.get(entry.id) || ''
+        : !excludedFromAutomaticBudgetTags.includes(entry.tag) ? Number(entry.amount) : '';
+      const sum = (selector) => spendingRecords.reduce((total, entry) => total + (Number(selector(entry)) || 0), 0);
+      const capitalOneTotal = sum(entry => entry.source === 'CapitalOne' ? entry.amount : 0);
+      const chaseTotal = sum(entry => entry.source === 'Chase' ? entry.amount : 0);
+      const spendingBudget = accountsValues['Net checking'];
+      const netWorth = await latestNetWorthSnapshotForMonth(key);
+      const value = (account, field) => netWorth?.values?.[account]?.[field] ?? '';
+      const money = value => excelCell(value, 3);
+      const accountStyle = () => 0;
+      const row = values => [...values, ...Array(Math.max(0, 7 - values.length)).fill('')];
+      const netWorthRow = (label, values) => row([label, ...values.map(money)]);
+      const spendingSummaryRow = (label, values, edge) => {
+        if (edge === 'top') return row([excelCell(label, 22), money(values[0]), money(values[1]), money(values[2]), excelCell('', 23)]);
+        const styles = edge === 'bottom' ? [24, 25] : [22, 23];
+        return row([excelCell(label, styles[0]), excelCell(values[0], styles[1])]);
+      };
+      const activeMonthName = formatMonth(month, year);
+      const priorMonthName = formatMonth(accountMonth, accountYear);
+      const exportRows = [
+        row([excelCell(activeMonthName, 1)]),
+        row([]),
+        row([excelCell('Monthly accounts', 11)]),
+        row(['Account', `Actual ${priorMonthName} Amount (1–30)`]),
+        row([excelCell(`${new Date(accountYear, accountMonth, 1).toLocaleDateString('en-US', { month: 'long' })} Income`, 11), money(accountsValues.income)]),
+        ...visibleAccounts.map(account => row([excelCell(account, accountStyle(account)), money(accountsValues[account])])),
+        row([]),
+        row([excelCell('Income input', 11)]),
+        row(['Account', 'Category', 'Bi-Weekly Amount (1–15)', 'Actual Bi-Weekly Amount (1–15)', 'Bi-Weekly Amount (16–31)', 'Actual Bi-Weekly Amount (16–31)', `Actual ${activeMonthName} Amount (1–30)`]),
+        ...inputRows.map(([account, category]) => {
+          const values = incomeValues[account] || {};
+          return row([excelCell(account, accountStyle(account)), excelCell(category, accountStyle(account)), money(values.planned_first), money(values.actual_first), money(values.planned_second), money(values.actual_second), money(actualMonthAmount(values))]);
+        }),
+        row([]),
+        row([excelCell('Itemized spending', 11)]),
+        row([excelCell('Description', 27), excelCell(`CapitalOne Due ${formatCycleDate(dueDate)}`, 28), excelCell(`Chase Due ${formatCycleDate(dueDate)}`, 28), excelCell('Debit/Cash', 28), excelCell('Budget spending', 29)]),
+        row([excelCell('Budget period', 30), capitalOneCycle.label, chaseCycle.label, `${formatCycleDate(dateKey(year, month, 1))} – ${formatCycleDate(dateKey(year, month + 1, 0))}`, excelCell(`${monthSelect.options[month].text} ${year} budget`, 31)]),
+        ...spendingRecords.map(entry => row([excelCell(entry.description, 30), entry.source === 'CapitalOne' ? money(Number(entry.amount)) : '', entry.source === 'Chase' ? money(Number(entry.amount)) : '', entry.source === 'Debit' ? money(Number(entry.amount)) : '', excelCell(budgetValue(entry) === '' ? '' : budgetValue(entry), 32)])),
+        spendingSummaryRow('Running total credit utilized', [capitalOneTotal, chaseTotal, sum(entry => entry.source === 'Debit' ? entry.amount : 0)], 'top'),
+        spendingSummaryRow('Total credit spent', [capitalOneTotal + chaseTotal], 'middle'),
+        spendingSummaryRow('Spending budget', [spendingBudget], 'middle'),
+        spendingSummaryRow('Remaining', [Number.isFinite(Number(spendingBudget)) ? Number(spendingBudget) - sum(budgetValue) : ''], 'bottom'),
+        row([]),
+        row([`Net worth — ${netWorth?.date || `No snapshot saved for ${activeMonthName}`}`, 'Cash', 'Cash invested', 'Appreciation', 'Total evaluation']),
+        netWorthRow('AMEX Checking', [value('amex_checking', 'cash'), '', '', value('amex_checking', 'total_evaluation')]),
+        netWorthRow('HYSA', [value('hysa', 'cash'), '', '', value('hysa', 'total_evaluation')]),
+        netWorthRow('RothIRA', [value('rothira', 'cash'), value('rothira', 'cash_invested'), value('rothira', 'appreciation'), value('rothira', 'total_evaluation')]),
+        netWorthRow('Brokerage', [value('brokerage', 'cash'), value('brokerage', 'cash_invested'), value('brokerage', 'appreciation'), value('brokerage', 'total_evaluation')]),
+        netWorthRow('Webull / day trading', ['', '', value('webull_day_trading', 'appreciation'), value('webull_day_trading', 'total_evaluation')]),
+        row([excelCell('Net worth', 11), money(value('net_worth', 'cash')), money(value('net_worth', 'cash_invested')), money(value('net_worth', 'appreciation')), money(value('net_worth', 'total_evaluation'))])
+      ];
+      const sheetName = activeMonthName.slice(0, 31);
+      const monthlyHeaderRow = 4;
+      const monthlyLastRow = monthlyHeaderRow + 1 + visibleAccounts.length;
+      const incomeHeaderRow = monthlyLastRow + 3;
+      const incomeLastRow = incomeHeaderRow + inputRows.length;
+      const spendingHeaderRow = incomeLastRow + 3;
+      const spendingLastRow = spendingHeaderRow + 1 + spendingRecords.length;
+      const summaryStartRow = spendingLastRow + 1;
+      const netWorthHeaderRow = summaryStartRow + 5;
+      const summaryMerges = Array.from({ length: 3 }, (_, index) => `B${summaryStartRow + index + 1}:E${summaryStartRow + index + 1}`);
+      const tableDefinitions = [
+        { id: 1, name: 'MonthlyAccounts', ref: `A${monthlyHeaderRow}:B${monthlyLastRow}`, headers: ['Account', `Actual ${priorMonthName} Amount (1–30)`], styleName: 'TableStyleMedium2' },
+        { id: 2, name: 'IncomeInput', ref: `A${incomeHeaderRow}:G${incomeLastRow}`, headers: ['Account', 'Category', 'Bi-Weekly Amount (1–15)', 'Actual Bi-Weekly Amount (1–15)', 'Bi-Weekly Amount (16–31)', 'Actual Bi-Weekly Amount (16–31)', `Actual ${activeMonthName} Amount (1–30)`], styleName: 'TableStyleMedium4' },
+        { id: 3, name: 'ItemizedSpending', ref: `A${spendingHeaderRow}:E${spendingLastRow}`, headers: ['Description', `CapitalOne Due ${formatCycleDate(dueDate)}`, `Chase Due ${formatCycleDate(dueDate)}`, 'Debit/Cash', 'Budget spending'], styleName: 'TableStyleMedium6' },
+        { id: 4, name: 'NetWorth', ref: `A${netWorthHeaderRow}:E${netWorthHeaderRow + 6}`, headers: [`Net worth — ${netWorth?.date || `No snapshot saved for ${activeMonthName}`}`, 'Cash', 'Cash invested', 'Appreciation', 'Total evaluation'], styleName: 'TableStyleMedium5' }
+      ];
+      const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="$#,##0.00;[Red]($#,##0.00);-"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FFFF0000"/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FFFFFFFF"/><b/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FF00A651"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF8CBAD"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC00000"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF156082"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyAlignment="1" applyFill="1" applyFont="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="1" applyAlignment="1" applyFont="1"><alignment horizontal="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" applyFill="1"/><xf numFmtId="0" fontId="3" fillId="4" borderId="0" applyFill="1" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="3" borderId="1" applyFill="1" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="5" borderId="1" applyFill="1" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" applyFont="1"/></cellXfs></styleSheet>';
+      const enhancedStyles = styles
+        .replace('fills count="6"', 'fills count="8"')
+        .replace('</fills><borders', '<fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders')
+        .replace('cellXfs count="12"', 'cellXfs count="17"')
+        .replace('</cellXfs></styleSheet>', '<xf numFmtId="164" fontId="0" fillId="3" borderId="0" applyNumberFormat="1" applyFill="1"/><xf numFmtId="164" fontId="1" fillId="6" borderId="1" applyNumberFormat="1" applyFill="1" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="6" borderId="1" applyFill="1" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="7" borderId="0" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="7" borderId="0" applyNumberFormat="1" applyFill="1"/></cellXfs></styleSheet>')
+        .replace('fills count="8"', 'fills count="11"')
+        .replace('</fills><borders', '<fill><patternFill patternType="solid"><fgColor rgb="FF548235"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC55A11"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF7030A0"/><bgColor indexed="64"/></patternFill></fill></fills><borders')
+        .replace('cellXfs count="17"', 'cellXfs count="20"')
+        .replace('</cellXfs></styleSheet>', '<xf numFmtId="0" fontId="3" fillId="8" borderId="1" applyFill="1" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="9" borderId="1" applyFill="1" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="10" borderId="1" applyFill="1" applyFont="1"/></cellXfs></styleSheet>')
+        .replace('borders count="2"', 'borders count="8"')
+        .replace('</borders><cellStyleXfs', '<border><left style="thick"><color rgb="FF172B40"/></left><right/><top style="thick"><color rgb="FF172B40"/></top><bottom/><diagonal/></border><border><left/><right style="thick"><color rgb="FF172B40"/></right><top style="thick"><color rgb="FF172B40"/></top><bottom/><diagonal/></border><border><left style="thick"><color rgb="FF172B40"/></left><right/><top/><bottom/><diagonal/></border><border><left/><right style="thick"><color rgb="FF172B40"/></right><top/><bottom/><diagonal/></border><border><left style="thick"><color rgb="FF172B40"/></left><right/><top/><bottom style="thick"><color rgb="FF172B40"/></bottom><diagonal/></border><border><left/><right style="thick"><color rgb="FF172B40"/></right><top/><bottom style="thick"><color rgb="FF172B40"/></bottom><diagonal/></border></borders><cellStyleXfs')
+        .replace('cellXfs count="20"', 'cellXfs count="26"')
+        .replace('</cellXfs></styleSheet>', '<xf numFmtId="0" fontId="1" fillId="0" borderId="2" applyFont="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="3" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="4" applyFont="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="5" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="6" applyFont="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="7" applyNumberFormat="1" applyFont="1"/></cellXfs></styleSheet>')
+        .replace('borders count="8"', 'borders count="9"')
+        .replace('</borders><cellStyleXfs', '<border><left/><right/><top style="thick"><color rgb="FF172B40"/></top><bottom/><diagonal/></border></borders><cellStyleXfs')
+        .replace('cellXfs count="26"', 'cellXfs count="27"')
+        .replace('</cellXfs></styleSheet>', '<xf numFmtId="164" fontId="1" fillId="0" borderId="8" applyNumberFormat="1" applyFont="1"/></cellXfs></styleSheet>')
+        .replace('borders count="9"', 'borders count="14"')
+        .replace('</borders><cellStyleXfs', '<border><left style="thick"><color rgb="FF172B40"/></left><right/><top style="thick"><color rgb="FF172B40"/></top><bottom/><diagonal/></border><border><left/><right/><top style="thick"><color rgb="FF172B40"/></top><bottom/><diagonal/></border><border><left/><right style="thick"><color rgb="FF172B40"/></right><top style="thick"><color rgb="FF172B40"/></top><bottom/><diagonal/></border><border><left style="thick"><color rgb="FF172B40"/></left><right/><top/><bottom/><diagonal/></border><border><left/><right style="thick"><color rgb="FF172B40"/></right><top/><bottom/><diagonal/></border></borders><cellStyleXfs')
+        .replace('cellXfs count="27"', 'cellXfs count="33"')
+        .replace('</cellXfs></styleSheet>', '<xf numFmtId="0" fontId="0" fillId="0" borderId="9"/><xf numFmtId="0" fontId="0" fillId="0" borderId="10"/><xf numFmtId="0" fontId="0" fillId="0" borderId="11"/><xf numFmtId="0" fontId="0" fillId="0" borderId="12"/><xf numFmtId="0" fontId="0" fillId="0" borderId="13"/><xf numFmtId="164" fontId="0" fillId="0" borderId="13" applyNumberFormat="1"/></cellXfs></styleSheet>');
+      const entries = [
+        { name: '[Content_Types].xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>${tableDefinitions.map(table => `<Override PartName="/xl/tables/table${table.id}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>`).join('')}</Types>` },
+        { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+        { name: 'xl/workbook.xml', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${excelEscape(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+        { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+        { name: 'xl/styles.xml', content: enhancedStyles },
+        { name: 'xl/worksheets/sheet1.xml', content: excelSheetXml(exportRows, tableDefinitions, summaryMerges) },
+        { name: 'xl/worksheets/_rels/sheet1.xml.rels', content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${tableDefinitions.map((table, index) => `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table${table.id}.xml"/>`).join('')}</Relationships>` },
+        ...tableDefinitions.map(table => ({ name: `xl/tables/table${table.id}.xml`, content: excelTableXml(table) }))
+      ];
+      const file = new Blob([excelZip(entries)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = `personal-finances-${key}.xlsx`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
 
     monthSelect.addEventListener('change', updateMonth);
     yearSelect.addEventListener('change', updateMonth);
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return;
+      selectCurrentPeriod();
+      updateMonth();
+    });
     window.addEventListener('resize', positionSummaryValues);
     const summaryValueAlignmentObserver = new ResizeObserver(positionSummaryValues);
     ['capitalOneTotal', 'chaseTotal'].forEach(id => summaryValueAlignmentObserver.observe(document.getElementById(id)));
@@ -878,18 +1430,30 @@
     });
     saveNetWorthButton.addEventListener('click', saveNetWorth);
     editNetWorthButton.addEventListener('click', () => {
+      if (netWorthDateInput.value < localDateKey()) return;
       netWorthEditing = true;
       updateNetWorthActions();
       document.getElementById('netWorthStatus').textContent = `Editing ${shortDate(document.getElementById('netWorthDate').value)} net worth snapshot.`;
     });
-    document.getElementById('netWorthDate').addEventListener('input', event => updateHysaCalculationTip(event.target.value));
-    document.getElementById('netWorthDate').addEventListener('change', event => loadNetWorth(event.target.value));
+    netWorthDatePicker.addEventListener('click', () => {
+      netWorthCalendar.hidden = !netWorthCalendar.hidden;
+      netWorthDatePicker.setAttribute('aria-expanded', String(!netWorthCalendar.hidden));
+      if (!netWorthCalendar.hidden) renderNetWorthDatePicker();
+    });
+    document.querySelector('.net-worth-date-picker').addEventListener('click', event => event.stopPropagation());
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.net-worth-date-picker')) {
+        netWorthCalendar.hidden = true;
+        netWorthDatePicker.setAttribute('aria-expanded', 'false');
+      }
+    });
     document.querySelectorAll('[data-net-worth]').forEach(input => input.addEventListener('input', updateCalculatedNetWorthTotals));
     removeIncomeButton.addEventListener('click', () => {
       const period = currentIncomePeriod().key;
       document.getElementById('removeIncomeMessage').textContent = `This removes the saved actual amounts for ${incomePeriodLabel(period)}. Planned amounts from Income Tracker stay unchanged.`;
       removeIncomeDialog.showModal();
     });
+    exportExcelButton.addEventListener('click', exportPersonalFinances);
     removeIncomeDialog.addEventListener('close', () => {
       if (removeIncomeDialog.returnValue === 'remove') removeSavedIncome();
     });
@@ -898,11 +1462,38 @@
       if (month !== 7) return;
       if (holidayGoalDialog.returnValue === 'save' && Number.isFinite(parseAmount(holidayGoalAmount.value)) && holidayGoalAmount.value !== '') {
         localStorage.setItem(holidayGoalKey(year), String(parseAmount(holidayGoalAmount.value)));
+        localStorage.removeItem(holidayGoalReminderKey(year));
       } else {
-        localStorage.setItem(holidayGoalKey(year), 'skipped');
+        const days = Number(holidayGoalRemindDays.value);
+        if (holidayGoalDialog.returnValue === 'remind' && Number.isInteger(days) && days > 0) {
+          const reminder = new Date();
+          reminder.setDate(reminder.getDate() + days);
+          localStorage.setItem(holidayGoalReminderKey(year), `${reminder.getFullYear()}-${String(reminder.getMonth() + 1).padStart(2, '0')}-${String(reminder.getDate()).padStart(2, '0')}`);
+        }
       }
       renderIncomeInput();
     });
+    budgetSpendForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const entryId = budgetSpendDialog.dataset.entryId;
+      if (entryId) saveBudgetAmount(entryId, budgetSpendAmount.value);
+    });
+    startBudgetSplit.addEventListener('click', () => {
+      const people = Number(budgetSplitPeople.value);
+      const purchase = Number(budgetSpendDialog.dataset.entryAmount);
+      if (!Number.isInteger(people) || people < 2 || !Number.isFinite(purchase)) {
+        budgetSplitResult.textContent = 'Enter a whole number of at least 2 people.';
+        budgetSplitResult.hidden = false;
+        budgetSplitPeople.focus();
+        return;
+      }
+      const share = Math.round((purchase / people) * 100) / 100;
+      budgetSpendAmount.value = share.toFixed(2);
+      budgetSplitResult.textContent = `Your ${people}-person split is ${share.toLocaleString('en-US', { style: 'currency', currency: 'USD' })}.`;
+      budgetSplitResult.hidden = false;
+      budgetSpendError.hidden = true;
+    });
+    document.querySelector('[data-budget-cancel]').addEventListener('click', () => budgetSpendDialog.close('cancel'));
     updateMonth();
     loadIncomeInput();
     loadDayTradingValues().then(() => loadNetWorth());

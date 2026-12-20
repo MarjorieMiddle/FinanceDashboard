@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Local-first SQLite dashboard; writes allowed only from loopback."""
-import argparse, json, os, sqlite3, threading, ipaddress, math
+import argparse, json, os, sqlite3, threading, ipaddress, math, secrets, hashlib, hmac, getpass, time
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 ROOT=Path(__file__).resolve().parent
 DB=ROOT/'data'/'finance.sqlite3'
 LOCK=threading.RLock()
 MAX_BYTES=5_000_000
+AUTH_SESSION_SECONDS=60*60*24*30
+LOGIN_WINDOW_SECONDS=60*15
+LOGIN_ATTEMPT_LIMIT=5
+LOGIN_ATTEMPTS={}
 # Deliberately fixed historical adjustment. It is appended on every read rather
 # than stored in SQLite, so imports, restores, and clear operations cannot alter it.
 WEBULL_ADJUSTMENT={'date':'2026-08-18','account':'w','action':'adjustment','kind':'BALANCE','symbol':'WEBULL','expiry':'','strike':'','amount':-1037.00}
@@ -29,11 +34,28 @@ def connect():
         c.execute("ALTER TABLE income_tracker_entries ADD COLUMN source TEXT NOT NULL DEFAULT ''")
     if 'budget_amount' not in {row[1] for row in c.execute('PRAGMA table_info(income_tracker_entries)')}:
         c.execute('ALTER TABLE income_tracker_entries ADD COLUMN budget_amount REAL')
+    if 'resolved' not in {row[1] for row in c.execute('PRAGMA table_info(income_tracker_entries)')}:
+        c.execute('ALTER TABLE income_tracker_entries ADD COLUMN resolved INTEGER NOT NULL DEFAULT 0')
     c.execute('CREATE TABLE IF NOT EXISTS income_tracker_subscriptions (id TEXT PRIMARY KEY, cadence TEXT NOT NULL, description TEXT NOT NULL, amount REAL NOT NULL, due_date TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS net_worth_snapshots (record_date TEXT PRIMARY KEY, values_json TEXT NOT NULL, updated_at TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS trading_workspace_settings (name TEXT PRIMARY KEY, amount REAL NOT NULL, updated_at TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS trading_workspace_adjustments (id INTEGER PRIMARY KEY AUTOINCREMENT, previous_amount REAL NOT NULL, updated_amount REAL NOT NULL, difference REAL NOT NULL, modified_at TEXT NOT NULL)')
+    c.execute('CREATE TABLE IF NOT EXISTS owner_auth (id INTEGER PRIMARY KEY CHECK(id=1), salt BLOB NOT NULL, password_hash BLOB NOT NULL)')
+    c.execute('CREATE TABLE IF NOT EXISTS auth_sessions (token_hash BLOB PRIMARY KEY, csrf_hash BLOB NOT NULL, expires_at INTEGER NOT NULL, created_at TEXT NOT NULL)')
     return c
+
+def password_hash(password,salt):
+    return hashlib.scrypt(password.encode('utf-8'),salt=salt,n=2**15,r=8,p=1,dklen=32,maxmem=128*1024*1024)
+
+def set_owner_password(password):
+    if not isinstance(password,str) or len(password)<14:raise ValueError('Use a password with at least 14 characters')
+    salt=secrets.token_bytes(16)
+    with LOCK,connect() as c:
+        c.execute('INSERT OR REPLACE INTO owner_auth(id,salt,password_hash) VALUES (1,?,?)',(salt,password_hash(password,salt)))
+        c.execute('DELETE FROM auth_sessions')
+
+def owner_password_is_configured():
+    with LOCK,connect() as c:return c.execute('SELECT 1 FROM owner_auth WHERE id=1').fetchone() is not None
 
 def validate(rows):
     if not isinstance(rows,list) or len(rows)>100000:raise ValueError('Invalid transaction list')
@@ -68,7 +90,7 @@ def validate_income_inputs(data):
     if not isinstance(data,dict) or not isinstance(data.get('period'),str) or not isinstance(data.get('rows'),dict):raise ValueError('Invalid income input data')
     datetime.strptime(data['period'],'%Y-%m')
     if len(data['rows'])>20:raise ValueError('Too many income rows')
-    accounts={'Net Income','GAS','Net checking','Subscription','NET HYSA','Gross HYSA','RothIRA','Mom','Holiday','Mellisa bday','Dulce bday','Mom birthday budget','Dad birthday budget','Meghan birthday budget','Julia birthday budget'}
+    accounts={'Net Income','GAS','Net checking','Subscription','NET HYSA','Gross HYSA','RothIRA','Mom','Holiday',"Mother's Day","Father's Day",'Halloween','Mellisa bday','Dulce bday','Mom birthday budget','Dad birthday budget','Meghan birthday budget','Julia birthday budget'}
     fields={'planned_first','actual_first','planned_second','actual_second'}
     for account,row in data['rows'].items():
         if account not in accounts or not isinstance(row,dict) or len(row)>len(fields):raise ValueError('Invalid income row')
@@ -80,10 +102,7 @@ def write_income_inputs(c,data):
     c.executemany('INSERT INTO income_inputs(period,account,field,amount) VALUES (?,?,?,?)',[(data['period'],account,field,amount) for account,row in data['rows'].items() for field,amount in row.items()])
 
 def read_income_tracker(c):
-    entries=[dict(zip(('id','category','description','amount','date','tag','source','budget_amount'),row)) for row in c.execute('SELECT id,category,description,amount,date,tag,source,budget_amount FROM income_tracker_entries ORDER BY date DESC,id DESC')]
-    for entry in entries:
-        if entry['category']=='Spent' and not entry['tag'] and ('gas' in entry['description'].lower() or 'fuel' in entry['description'].lower()):
-            entry['tag']='Gas'
+    entries=[dict(zip(('id','category','description','amount','date','tag','source','budget_amount','resolved'),(*row[:-1],bool(row[-1])))) for row in c.execute('SELECT id,category,description,amount,date,tag,source,budget_amount,resolved FROM income_tracker_entries ORDER BY date DESC,id DESC')]
     subscriptions=[dict(zip(('id','cadence','description','amount','due_date'),row)) for row in c.execute('SELECT id,cadence,description,amount,due_date FROM income_tracker_subscriptions ORDER BY due_date,id')]
     return {'entries':entries,'subscriptions':subscriptions}
 
@@ -93,16 +112,16 @@ def validate_income_tracker(data):
     categories={'WTDC','Gift','Trading Payout','Other','Spent','GasBonus'}
     ids=set(); gas_bonus_months=set()
     for entry in data['entries']:
-        if not isinstance(entry,dict) or not {'id','category','description','amount','date'}<=set(entry)<= {'id','category','description','amount','date','tag','source','budget_amount'}:raise ValueError('Invalid income entry')
+        if not isinstance(entry,dict) or not {'id','category','description','amount','date'}<=set(entry)<= {'id','category','description','amount','date','tag','source','budget_amount','resolved'}:raise ValueError('Invalid income entry')
         if not isinstance(entry['id'],str) or not entry['id'] or len(entry['id'])>80 or entry['id'] in ids:raise ValueError('Invalid income entry ID')
         ids.add(entry['id'])
         if entry['category'] not in categories or not isinstance(entry['description'],str) or len(entry['description'])>200:raise ValueError('Invalid income entry details')
-        if entry['category']=='Spent' and not entry.get('tag','') and ('gas' in entry['description'].lower() or 'fuel' in entry['description'].lower()):entry['tag']='Gas'
-        if entry.get('tag','') not in {'','Mom','Day Trading','Gas'}:raise ValueError('Invalid income entry tag')
+        if entry.get('tag','') not in {'','Mom','Day Trading','Gas','Holiday',"Mother's Day","Father's Day",'Halloween','Dad birthday','Meghan birthday','Julia birthday','Mom birthday','Dulce birthday','Mellisa birthday'}:raise ValueError('Invalid income entry tag')
         if not isinstance(entry.get('source',''),str) or len(entry.get('source',''))>80:raise ValueError('Invalid payment source')
         if entry['category']=='Spent' and not entry['description'].strip():raise ValueError('A spending description is required')
         if not isinstance(entry['amount'],(int,float)) or not 0<=float(entry['amount'])<1e9:raise ValueError('Invalid income entry amount')
         if entry.get('budget_amount') is not None and (not isinstance(entry['budget_amount'],(int,float)) or not 0<=float(entry['budget_amount'])<1e9):raise ValueError('Invalid budget amount')
+        if not isinstance(entry.get('resolved',False),bool):raise ValueError('Invalid resolved status')
         if not isinstance(entry['date'],str) or len(entry['date'])!=10:raise ValueError('Invalid income entry date')
         datetime.strptime(entry['date'],'%Y-%m-%d')
         if entry['category']=='GasBonus':
@@ -122,14 +141,24 @@ def validate_income_tracker(data):
 def write_income_tracker(c,data):
     c.execute('DELETE FROM income_tracker_entries')
     c.execute('DELETE FROM income_tracker_subscriptions')
-    c.executemany('INSERT INTO income_tracker_entries(id,category,description,amount,date,tag,source,budget_amount) VALUES (?,?,?,?,?,?,?,?)',[(x['id'],x['category'],x['description'],x['amount'],x['date'],x.get('tag',''),x.get('source',''),x.get('budget_amount')) for x in data['entries']])
+    c.executemany('INSERT INTO income_tracker_entries(id,category,description,amount,date,tag,source,budget_amount,resolved) VALUES (?,?,?,?,?,?,?,?,?)',[(x['id'],x['category'],x['description'],x['amount'],x['date'],x.get('tag',''),x.get('source',''),x.get('budget_amount'),x.get('resolved',False)) for x in data['entries']])
     c.executemany('INSERT INTO income_tracker_subscriptions(id,cadence,description,amount,due_date) VALUES (?,?,?,?,?)',[(x['id'],x['cadence'],x['description'],x['amount'],x['due_date']) for x in data['subscriptions']])
 
 NET_WORTH_ACCOUNTS={'boa_checking','amex_checking','hysa','rothira','brokerage','webull_day_trading','net_worth'}
 NET_WORTH_FIELDS={'cash','cash_invested','appreciation','total_evaluation'}
-def read_net_worth(c,record_date=None):
-    row=c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots WHERE record_date=?',(record_date,)).fetchone() if record_date else c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots ORDER BY record_date DESC LIMIT 1').fetchone()
-    return {'snapshot':None} if not row else {'snapshot':{'date':row[0],'values':json.loads(row[1]),'updated_at':row[2]}}
+def read_net_worth(c,record_date=None,month=None):
+    if record_date:
+        row=c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots WHERE record_date=?',(record_date,)).fetchone()
+    elif month:
+        start=datetime.strptime(month,'%Y-%m')
+        end=datetime(start.year+1,1,1) if start.month==12 else datetime(start.year,start.month+1,1)
+        row=c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots WHERE record_date>=? AND record_date<? ORDER BY record_date DESC LIMIT 1',(start.strftime('%Y-%m-%d'),end.strftime('%Y-%m-%d'))).fetchone()
+    else:
+        row=c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots ORDER BY record_date DESC LIMIT 1').fetchone()
+    snapshot_dates=[record[0] for record in c.execute('SELECT record_date FROM net_worth_snapshots ORDER BY record_date')]
+    result={'snapshot_dates':snapshot_dates}
+    result['snapshot']=None if not row else {'date':row[0],'values':json.loads(row[1]),'updated_at':row[2]}
+    return result
 def validate_net_worth(data):
     if not isinstance(data,dict) or set(data)!={'date','values'} or not isinstance(data['date'],str) or not isinstance(data['values'],dict):raise ValueError('Invalid net worth snapshot')
     datetime.strptime(data['date'],'%Y-%m-%d')
@@ -199,32 +228,82 @@ def initialize():
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT/'web'),**kw)
     def loopback(self):return self.server.admin and ipaddress.ip_address(self.client_address[0]).is_loopback
-    def send_json(self,status,obj):
+    def session(self):
+        if self.loopback():return True
+        try:token=SimpleCookie(self.headers.get('Cookie','')).get('__Host-finance_session')
+        except Exception:return False
+        if not token:return False
+        digest=hashlib.sha256(token.value.encode()).digest()
+        with LOCK,connect() as c:
+            row=c.execute('SELECT expires_at FROM auth_sessions WHERE token_hash=?',(digest,)).fetchone()
+            if not row or row[0]<int(time.time()):
+                c.execute('DELETE FROM auth_sessions WHERE token_hash=?',(digest,))
+                return False
+        return True
+    def protected(self):return self.loopback() or self.session()
+    def can_edit(self):return self.loopback() or (not self.server.admin and self.session())
+    def csrf_valid(self):
+        if self.server.admin:return True
+        token=self.headers.get('X-CSRF-Token','')
+        try:cookie=SimpleCookie(self.headers.get('Cookie','')).get('__Host-finance_session')
+        except Exception:cookie=None
+        if not token or not cookie:return False
+        with LOCK,connect() as c:row=c.execute('SELECT csrf_hash,expires_at FROM auth_sessions WHERE token_hash=?',(hashlib.sha256(cookie.value.encode()).digest(),)).fetchone()
+        return bool(row and row[1]>=int(time.time()) and hmac.compare_digest(hashlib.sha256(token.encode()).digest(),row[0]))
+    def send_json(self,status,obj,headers=()):
         raw=json.dumps(obj,separators=(',',':')).encode()
-        self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
+        self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Length',str(len(raw)))
+        for name,value in headers:self.send_header(name,value)
+        self.end_headers();self.wfile.write(raw)
+    def login_allowed(self):
+        address=self.client_address[0];current=time.monotonic()
+        attempts=[stamp for stamp in LOGIN_ATTEMPTS.get(address,[]) if current-stamp<LOGIN_WINDOW_SECONDS]
+        LOGIN_ATTEMPTS[address]=attempts
+        return len(attempts)<LOGIN_ATTEMPT_LIMIT
+    def record_failed_login(self):LOGIN_ATTEMPTS.setdefault(self.client_address[0],[]).append(time.monotonic())
     def do_GET(self):
-        if urlsplit(self.path).path=='/api/state':
+        path=urlsplit(self.path).path
+        if path=='/api/auth/status':return self.send_json(200,{'authenticated':self.protected(),'password_configured':owner_password_is_configured()})
+        if path=='/api/auth/csrf':
+            if not self.protected():return self.send_json(401,{'error':'Sign in is required'})
+            if self.loopback():return self.send_json(200,{'csrf_token':None})
+            try:cookie=SimpleCookie(self.headers.get('Cookie','')).get('__Host-finance_session')
+            except Exception:cookie=None
+            if not cookie:return self.send_json(401,{'error':'Sign in is required'})
+            csrf=secrets.token_urlsafe(32)
+            with LOCK,connect() as c:c.execute('UPDATE auth_sessions SET csrf_hash=? WHERE token_hash=?',(hashlib.sha256(csrf.encode()).digest(),hashlib.sha256(cookie.value.encode()).digest()))
+            return self.send_json(200,{'csrf_token':csrf})
+        if not self.protected():
+            if path.startswith('/api/'):return self.send_json(401,{'error':'Sign in is required'})
+            if path!='/login.html':
+                self.send_response(303);self.send_header('Location','/login.html');self.send_header('Cache-Control','no-store');self.end_headers();return
+        if path=='/api/state':
             with LOCK,connect() as c:s=read_state(c)
-            s['can_edit']=self.loopback();return self.send_json(200,s)
-        if urlsplit(self.path).path=='/api/income-inputs':
+            s['can_edit']=self.can_edit();return self.send_json(200,s)
+        if path=='/api/income-inputs':
             with LOCK,connect() as c:return self.send_json(200,read_income_inputs(c))
-        if urlsplit(self.path).path=='/api/income-tracker':
+        if path=='/api/income-tracker':
             with LOCK,connect() as c:data=read_income_tracker(c)
-            data['can_edit']=self.loopback();return self.send_json(200,data)
-        if urlsplit(self.path).path=='/api/net-worth':
-            date=parse_qs(urlsplit(self.path).query).get('date',[None])[0]
+            data['can_edit']=self.can_edit();return self.send_json(200,data)
+        if path=='/api/net-worth':
+            query=parse_qs(urlsplit(self.path).query)
+            date=query.get('date',[None])[0]
+            month=query.get('month',[None])[0]
             if date:datetime.strptime(date,'%Y-%m-%d')
-            with LOCK,connect() as c:data=read_net_worth(c,date)
-            data['can_edit']=self.loopback();return self.send_json(200,data)
-        if urlsplit(self.path).path=='/api/trading-workspace':
+            if month:datetime.strptime(month,'%Y-%m')
+            with LOCK,connect() as c:data=read_net_worth(c,date,month)
+            data['can_edit']=self.can_edit();return self.send_json(200,data)
+        if path=='/api/trading-workspace':
             with LOCK,connect() as c:data=workspace_state(c)
-            data['can_edit']=self.loopback();return self.send_json(200,data)
-        if urlsplit(self.path).path=='/api/health':return self.send_json(200,{'status':'ok'})
+            data['can_edit']=self.can_edit();return self.send_json(200,data)
+        if path=='/api/health':return self.send_json(200,{'status':'ok'})
         return super().do_GET()
     def do_PUT(self):
         path=urlsplit(self.path).path
         if path not in ('/api/state','/api/income-inputs','/api/income-tracker','/api/net-worth','/api/trading-workspace','/api/trading-workspace/restore','/api/trading-workspace/history/clear'):return self.send_json(404,{'error':'Not found'})
-        if not self.loopback():return self.send_json(403,{'error':'Remote access is read-only'})
+        if not self.protected():return self.send_json(401,{'error':'Sign in is required'})
+        if not self.csrf_valid():return self.send_json(403,{'error':'Invalid security token'})
+        if not self.can_edit():return self.send_json(403,{'error':'Editing is not allowed from this connection'})
         try:
             length=int(self.headers.get('Content-Length','0'))
             if length<1 or length>MAX_BYTES:return self.send_json(413,{'error':'Invalid payload size'})
@@ -257,15 +336,49 @@ class Handler(SimpleHTTPRequestHandler):
                 write_state(c,rows,current+1)
                 return self.send_json(200,{'revision':current+1,'updated_at':now()})
         except (ValueError,KeyError,TypeError,json.JSONDecodeError) as e:return self.send_json(400,{'error':str(e)})
-    def do_POST(self):return self.send_json(405,{'error':'Method not allowed'})
+    def do_POST(self):
+        path=urlsplit(self.path).path
+        if path=='/api/auth/login':
+            if not self.login_allowed():return self.send_json(429,{'error':'Too many sign-in attempts. Try again in 15 minutes.'})
+            try:
+                length=int(self.headers.get('Content-Length','0'))
+                if length<1 or length>10_000:raise ValueError('Invalid sign-in request')
+                password=json.loads(self.rfile.read(length)).get('password','')
+                with LOCK,connect() as c:row=c.execute('SELECT salt,password_hash FROM owner_auth WHERE id=1').fetchone()
+                if not row or not isinstance(password,str) or not hmac.compare_digest(password_hash(password,row[0]),row[1]):
+                    self.record_failed_login();return self.send_json(401,{'error':'Invalid password'})
+                token=secrets.token_urlsafe(32);csrf=secrets.token_urlsafe(32);expires=int(time.time())+AUTH_SESSION_SECONDS
+                with LOCK,connect() as c:
+                    c.execute('DELETE FROM auth_sessions WHERE expires_at<?',(int(time.time()),))
+                    c.execute('INSERT INTO auth_sessions(token_hash,csrf_hash,expires_at,created_at) VALUES (?,?,?,?)',(hashlib.sha256(token.encode()).digest(),hashlib.sha256(csrf.encode()).digest(),expires,now()))
+                LOGIN_ATTEMPTS.pop(self.client_address[0],None)
+                cookie=f'__Host-finance_session={token}; Path=/; Max-Age={AUTH_SESSION_SECONDS}; Secure; HttpOnly; SameSite=Strict'
+                return self.send_json(200,{'csrf_token':csrf,'expires_at':expires},(('Set-Cookie',cookie),))
+            except (ValueError,TypeError,json.JSONDecodeError):return self.send_json(400,{'error':'Invalid sign-in request'})
+        if path=='/api/auth/logout':
+            try:token=SimpleCookie(self.headers.get('Cookie','')).get('__Host-finance_session')
+            except Exception:token=None
+            if token:
+                with LOCK,connect() as c:c.execute('DELETE FROM auth_sessions WHERE token_hash=?',(hashlib.sha256(token.value.encode()).digest(),))
+            return self.send_json(200,{'ok':True},(('Set-Cookie','__Host-finance_session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict'),))
+        return self.send_json(405,{'error':'Method not allowed'})
     def do_DELETE(self):return self.send_json(405,{'error':'Method not allowed'})
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--host',default='127.0.0.1',help='Bind to 127.0.0.1 (default) or your Tailscale IP');p.add_argument('--port',type=int,default=8765);p.add_argument('--phone-port',type=int,default=8766);a=p.parse_args()
-    initialize();server=ThreadingHTTPServer((a.host,a.port),Handler);server.admin=True
+    p=argparse.ArgumentParser();p.add_argument('--host',default='127.0.0.1',help='Bind to 127.0.0.1 (default) or your Tailscale IP');p.add_argument('--port',type=int,default=8765);p.add_argument('--phone-port',type=int,default=8766);p.add_argument('--set-owner-password',action='store_true',help='Set or replace the password required by the private phone dashboard');a=p.parse_args()
+    initialize()
+    if a.set_owner_password:
+        first=getpass.getpass('New dashboard owner password (14+ characters): ')
+        second=getpass.getpass('Confirm dashboard owner password: ')
+        if first!=second:p.error('Passwords did not match')
+        try:set_owner_password(first)
+        except ValueError as error:p.error(str(error))
+        print('Owner password saved. Existing phone sessions were signed out.',flush=True)
+        return
+    server=ThreadingHTTPServer((a.host,a.port),Handler);server.admin=True
     phone=ThreadingHTTPServer(('127.0.0.1',a.phone_port),Handler);phone.admin=False
     thread=threading.Thread(target=phone.serve_forever,daemon=True);thread.start()
-    print(f'Mac admin: http://{a.host}:{a.port} | Phone read-only proxy target: http://127.0.0.1:{a.phone_port} | Database: {DB}',flush=True)
+    print(f'Mac admin: http://{a.host}:{a.port} | Phone authenticated proxy target: http://127.0.0.1:{a.phone_port} | Database: {DB}',flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
     finally:server.server_close();phone.shutdown();phone.server_close()

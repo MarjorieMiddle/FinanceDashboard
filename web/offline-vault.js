@@ -4,6 +4,34 @@ const SESSION_KEY='finance-dashboard-offline-vault-session-key-v1';
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 let activeVault;
 
+// The owner sign-in page saves this short-lived token in sessionStorage. Add it
+// to every same-origin write so the server can reject forged cross-site saves.
+const nativeFetch=window.fetch.bind(window);
+window.fetch=(input,init={})=>{
+  const request=input instanceof Request?input:null;
+  const method=(init.method||request?.method||'GET').toUpperCase();
+  const url=new URL(request?.url||input,location.href);
+  if(!['GET','HEAD','OPTIONS'].includes(method)&&url.origin===location.origin){
+    const csrf=sessionStorage.getItem('finance-dashboard-csrf');
+    if(csrf){
+      const headers=new Headers(request?.headers||undefined);
+      new Headers(init.headers||undefined).forEach((value,name)=>headers.set(name,value));
+      headers.set('X-CSRF-Token',csrf);
+      init={...init,headers};
+    }
+  }
+  return nativeFetch(input,init);
+};
+async function restoreCsrfToken(){
+  if(sessionStorage.getItem('finance-dashboard-csrf'))return;
+  try{
+    const response=await nativeFetch('/api/auth/csrf');
+    if(!response.ok)return;
+    const {csrf_token:csrf}=await response.json();
+    if(csrf)sessionStorage.setItem('finance-dashboard-csrf',csrf);
+  }catch{}
+}
+
 // Re-selecting an Income Tracker tab returns to its in-page navigation, while
 // keeping the dashboard selector available when the user scrolls fully up.
 document.addEventListener('click',event=>{
@@ -152,7 +180,7 @@ async function unlock(forceSetup=false){
 }
 export async function getVault(forceSetup=false){
   if(!activeVault||forceSetup){
-    activeVault=(async()=>{const {key,record}=await unlock(forceSetup);addLockControl();navigator.storage?.persist?.().catch(()=>{});const storeJSON=async(path,value)=>{const encrypted=await seal(key,value);record.records[path]=encrypted;persist(record);await writeSnapshot(path,encrypted);};return {
+    activeVault=(async()=>{const {key,record}=await unlock(forceSetup);await restoreCsrfToken();addLockControl();navigator.storage?.persist?.().catch(()=>{});const storeJSON=async(path,value)=>{const encrypted=await seal(key,value);record.records[path]=encrypted;persist(record);await writeSnapshot(path,encrypted);};return {
       storeJSON,
       async getJSON(path){
         try{

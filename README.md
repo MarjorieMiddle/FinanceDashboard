@@ -1,6 +1,6 @@
 # Local-first Finance Dashboard
 
-A self-hosted 2026 trading dashboard with a **local SQLite source of truth** and a **read-only offline-capable phone copy**. No paid synchronization provider and no cloud database.
+A self-hosted 2026 trading dashboard with a **local SQLite source of truth** and a secure, online-editable phone dashboard. No paid synchronization provider and no cloud database.
 
 ## Requirements
 - Mac with Python 3.9+ (standard library only for the server).
@@ -37,7 +37,7 @@ The dashboard also includes a fixed Webull historical balance of **-$1,037.00** 
 The default server binds only to the Mac, not your network. For private access without opening your Mac to the public internet, use **Tailscale**:
 
 1. Install Tailscale on both devices and sign into the same private tailnet.
-2. Leave the server running on the Mac. It serves the **editable Mac dashboard on port 8765** and a **separate read-only phone dashboard on port 8766**.
+2. Leave the server running on the Mac. It serves the **editable Mac dashboard on port 8765** and a separate authenticated phone dashboard on port 8766.
 3. In a separate Mac Terminal, configure **Tailscale Serve HTTPS** to proxy your local service. Current Tailscale CLI typically supports:
 
    ```bash
@@ -46,8 +46,18 @@ The default server binds only to the Mac, not your network. For private access w
    ```
 
    Check `tailscale serve --help` if your installed version uses different flags. Use the private `https://...ts.net` address printed by Tailscale Serve on the iPhone. Do **not** enable Tailscale Funnel, public port forwarding, or public hosting for financial data.
-4. Open the HTTPS dashboard on iPhone while online, wait until the status says **Phone · read-only**, and choose **Share → Add to Home Screen**.
+4. Open the HTTPS dashboard on iPhone while online, sign in with the owner password, wait until the status says **Local database · editable**, and choose **Share → Add to Home Screen**.
 5. Open it once while connected, then try Airplane Mode. The service worker caches the website and localStorage caches the latest downloaded transactions. The phone continues displaying that last snapshot when offline.
+
+### Set the phone owner password
+
+Before opening the private phone dashboard, create its owner password locally on the Mac:
+
+```bash
+python3 server.py --set-owner-password
+```
+
+The command securely prompts for a password; it never places it in shell history or stores it as readable text. Use at least 14 characters. The phone's private Tailscale dashboard displays a sign-in page until that password is entered. After sign-in, it has the same online editing controls as the Mac dashboard. Changing the password signs out every phone session.
 
 **Important:** iPhone offline support requires a secure HTTPS origin and successful initial load/service-worker installation. Safari may evict cached site data; offline storage is best-effort, not a guaranteed permanent backup. Keep the Mac SQLite database and encrypted backups as the authoritative copies.
 
@@ -58,14 +68,14 @@ Fidelity PDFs → Mac browser import → Mac HTTP API → Mac SQLite
                                                  ↓
                                       Tailscale HTTPS (private)
                                                  ↓
-                                      iPhone browser (read-only)
+                                      signed-in iPhone browser (editable online)
                                                  ↓
                                       local cached snapshot (offline)
 ```
 
-- The Mac administration service on port 8765 allows writes only from loopback. A separate phone service on port 8766 is **read-only even when reached through a local reverse proxy**. All phone POST/PUT requests are rejected with HTTP 403. Never proxy port 8765 to Tailscale.
+- The Mac administration service on port 8765 allows writes only from loopback. The separate phone service on port 8766 requires the owner sign-in and a per-session CSRF token before accepting writes. Never proxy port 8765 to Tailscale.
 - Phone refreshes the latest saved data when opened, brought back into focus, or periodically while visible and connected.
-- Offline phone view shows **last synchronized data**, not Mac changes made after disconnect.
+- Offline phone view shows **last synchronized data**, not Mac changes made after disconnect; it cannot save edits until it reconnects.
 - Primary data remains on Mac. A copy of transaction data is deliberately stored on your phone for offline viewing. Tailscale relays encrypted traffic when needed; it is not a finance cloud database.
 - The public dashboard contains no financial baseline or account identifiers. It calculates account and combined totals from data imported into the local database.
 - The PDF parser recognizes Brokerage and Roth IRA statements. It imports filled option orders from both the `Pending` and `History` sections, deduplicating rows that appear in both. Validate imported records against the source PDFs; the dashboard is not tax software.
@@ -114,7 +124,7 @@ The import preserves existing dashboard records, skips records it previously imp
 ## Limitations
 
 - The Mac must be powered on and connected for the phone to receive **new** updates; offline phone viewing works from the most recent successful synchronization.
-- Data on the phone does not sync back and the phone cannot import PDFs.
+- Phone edits save directly to the Mac database while it is online. Offline edits are not queued or synchronized later.
 - Offline cache can be cleared by the browser/OS; open online periodically to refresh.
 - The local backend uses Python's standard library and SQLite, no external server packages. PDF.js is loaded from CDN on import only.
 - The UI retains the original 2026-specific trading calendar and baseline data, not a multi-year trading ledger.
