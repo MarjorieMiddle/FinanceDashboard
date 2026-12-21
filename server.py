@@ -39,7 +39,9 @@ def connect():
     if 'tag_allocations' not in {row[1] for row in c.execute('PRAGMA table_info(income_tracker_entries)')}:
         c.execute('ALTER TABLE income_tracker_entries ADD COLUMN tag_allocations TEXT')
     c.execute('CREATE TABLE IF NOT EXISTS income_tracker_subscriptions (id TEXT PRIMARY KEY, cadence TEXT NOT NULL, description TEXT NOT NULL, amount REAL NOT NULL, due_date TEXT NOT NULL)')
-    c.execute('CREATE TABLE IF NOT EXISTS net_worth_snapshots (record_date TEXT PRIMARY KEY, values_json TEXT NOT NULL, updated_at TEXT NOT NULL)')
+    c.execute('CREATE TABLE IF NOT EXISTS net_worth_snapshots (record_date TEXT PRIMARY KEY, values_json TEXT NOT NULL, updated_at TEXT NOT NULL, hysa_adjustment_json TEXT)')
+    if 'hysa_adjustment_json' not in {row[1] for row in c.execute('PRAGMA table_info(net_worth_snapshots)')}:
+        c.execute('ALTER TABLE net_worth_snapshots ADD COLUMN hysa_adjustment_json TEXT')
     c.execute('CREATE TABLE IF NOT EXISTS trading_workspace_settings (name TEXT PRIMARY KEY, amount REAL NOT NULL, updated_at TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS trading_workspace_adjustments (id INTEGER PRIMARY KEY AUTOINCREMENT, previous_amount REAL NOT NULL, updated_amount REAL NOT NULL, difference REAL NOT NULL, modified_at TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS owner_auth (id INTEGER PRIMARY KEY CHECK(id=1), salt BLOB NOT NULL, password_hash BLOB NOT NULL)')
@@ -159,16 +161,17 @@ NET_WORTH_ACCOUNTS={'boa_checking','amex_checking','hysa','rothira','brokerage',
 NET_WORTH_FIELDS={'cash','cash_invested','appreciation','total_evaluation'}
 def read_net_worth(c,record_date=None,month=None):
     if record_date:
-        row=c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots WHERE record_date=?',(record_date,)).fetchone()
+        row=c.execute('SELECT record_date,values_json,updated_at,hysa_adjustment_json FROM net_worth_snapshots WHERE record_date=?',(record_date,)).fetchone()
     elif month:
         start=datetime.strptime(month,'%Y-%m')
         end=datetime(start.year+1,1,1) if start.month==12 else datetime(start.year,start.month+1,1)
-        row=c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots WHERE record_date>=? AND record_date<? ORDER BY record_date DESC LIMIT 1',(start.strftime('%Y-%m-%d'),end.strftime('%Y-%m-%d'))).fetchone()
+        row=c.execute('SELECT record_date,values_json,updated_at,hysa_adjustment_json FROM net_worth_snapshots WHERE record_date>=? AND record_date<? ORDER BY record_date DESC LIMIT 1',(start.strftime('%Y-%m-%d'),end.strftime('%Y-%m-%d'))).fetchone()
     else:
-        row=c.execute('SELECT record_date,values_json,updated_at FROM net_worth_snapshots ORDER BY record_date DESC LIMIT 1').fetchone()
+        row=c.execute('SELECT record_date,values_json,updated_at,hysa_adjustment_json FROM net_worth_snapshots ORDER BY record_date DESC LIMIT 1').fetchone()
     snapshot_dates=[record[0] for record in c.execute('SELECT record_date FROM net_worth_snapshots ORDER BY record_date')]
     result={'snapshot_dates':snapshot_dates}
-    result['snapshot']=None if not row else {'date':row[0],'values':json.loads(row[1]),'updated_at':row[2]}
+    result['snapshot']=None if not row else {'date':row[0],'values':json.loads(row[1]),'updated_at':row[2],
+                                                'hysa_adjustment':json.loads(row[3]) if row[3] else None}
     return result
 def validate_net_worth(data):
     if not isinstance(data,dict) or set(data)!={'date','values'} or not isinstance(data['date'],str) or not isinstance(data['values'],dict):raise ValueError('Invalid net worth snapshot')
@@ -178,8 +181,127 @@ def validate_net_worth(data):
         if not isinstance(values,dict) or set(values)-NET_WORTH_FIELDS:raise ValueError('Invalid net worth value')
         for value in values.values():
             if value is not None and (not isinstance(value,(int,float)) or not -1e9<float(value)<1e9):raise ValueError('Invalid net worth amount')
+# Keep these statement dates aligned with the Itemized Table's card cycles.
+CAPITAL_ONE_CYCLE_OVERRIDES = {
+    '2026-10': ('2026-10-09', '2026-11-07'),
+    '2026-11': ('2026-11-08', '2026-12-08')
+}
+
+def card_cycle_for_month(month_index, source):
+    year, month = divmod(month_index, 12)
+    period = f'{year:04d}-{month + 1:02d}'
+    next_year, next_month = divmod(month_index + 1, 12)
+    previous_year, previous_month = divmod(month_index - 1, 12)
+    previous_period = f'{previous_year:04d}-{previous_month + 1:02d}'
+    if source == 'CapitalOne' and period in CAPITAL_ONE_CYCLE_OVERRIDES:
+        return CAPITAL_ONE_CYCLE_OVERRIDES[period]
+    closing_day = 8 if source == 'CapitalOne' else 5
+    previous_override = CAPITAL_ONE_CYCLE_OVERRIDES.get(previous_period) if source == 'CapitalOne' else None
+    start_day = int(previous_override[1][-2:]) + 1 if previous_override else closing_day + 1
+    return (f'{period}-{start_day:02d}', f'{next_year:04d}-{next_month + 1:02d}-{closing_day:02d}')
+
+# HYSA reserves are calculated from saved inputs at the snapshot date.
+def hysa_adjustment(c, record_date):
+    date = datetime.strptime(record_date, '%Y-%m-%d')
+    month_index = date.year * 12 + date.month - 1
+    first_index = month_index - (2 if date.day == 1 else 1)
+    first_year, first_month = divmod(first_index, 12)
+    first_date = f'{first_year:04d}-{first_month + 1:02d}-01'
+    period = record_date[:7]
+
+    def cents(value):
+        return math.floor(float(value or 0) * 100 + .5)
+
+    def tag_cents(entry, tag):
+        if entry['tag_allocations'] is not None:
+            return cents(entry['tag_allocations'].get(tag))
+        if entry['tag'] == tag:
+            return max(0, cents(entry['amount']) - cents(entry['budget_amount']))
+        return 0
+
+    entries = [entry for entry in read_income_tracker(c)['entries']
+               if entry['category'] == 'Spent' and entry['date'] <= record_date]
+    monthly = {}
+    cycles = {}
+    for index in range(first_index, month_index + 1):
+        year, month = divmod(index, 12)
+        month_key = f'{year:04d}-{month + 1:02d}'
+        monthly[month_key] = {'credit_spent': 0, 'mom_reimbursements': 0}
+        for source in ('CapitalOne', 'Chase'):
+            cycles.setdefault(source, []).append((month_key, *card_cycle_for_month(index, source)))
+    for entry in entries:
+        if entry['source'] in cycles:
+            for month_key, start, end in cycles[entry['source']]:
+                if start <= entry['date'] <= end:
+                    monthly[month_key]['credit_spent'] += cents(entry['amount'])
+                    monthly[month_key]['mom_reimbursements'] += tag_cents(entry, 'Mom')
+                    break
+        elif entry['date'] >= first_date:
+            monthly[entry['date'][:7]]['mom_reimbursements'] += tag_cents(entry, 'Mom')
+    credit = sum(row['credit_spent'] for row in monthly.values())
+    mom = sum(row['mom_reimbursements'] for row in monthly.values())
+    income = read_income_inputs(c)['values']
+
+    def actual(month, account):
+        row = income.get(month, {}).get(account, {})
+        return sum(cents(row.get(field)) for field in ('actual_first', 'actual_second'))
+
+    spending = max(0, actual(period, 'Net checking'))
+    gas = max(0, actual(period, 'GAS'))
+    subscriptions = max(0, actual(period, 'Subscription'))
+    # Income Input funding periods are calendar months, separate from the
+    # spending months. Each recorded budget is released after its event month.
+    funds = [
+        ('Holiday', 'Holiday', 8, 11, 12),
+        ("Mother's Day", "Mother's Day", 3, 5, 5),
+        ("Father's Day", "Father's Day", 4, 6, 6),
+        ('Halloween', 'Halloween', 8, 10, 10),
+        ('Dad birthday budget', 'Dad birthday', 2, 2, 3),
+        ('Meghan birthday budget', 'Meghan birthday', 2, 2, 3),
+        ('Julia birthday budget', 'Julia birthday', 5, 5, 6),
+        ('Mom birthday budget', 'Mom birthday', 7, 7, 8),
+        ('Dulce bday', 'Dulce birthday', 8, 8, 9),
+        ('Mellisa bday', 'Mellisa birthday', 10, 10, 11)
+    ]
+    occasion_reserves = {}
+    for account, tag, start_month, end_month, close_month in funds:
+        start = f'{date.year:04d}-{start_month:02d}'
+        end = min(period, f'{date.year:04d}-{end_month:02d}')
+        if not start_month <= date.month <= close_month:
+            occasion_reserves[tag] = 0
+            continue
+        saved = sum(actual(month, account) for month in income if start <= month <= end)
+        # Reserve only the unspent portion of the recorded budget. Purchases
+        # already reduce available cash directly or through credit obligations.
+        spent = sum(tag_cents(entry, tag) for entry in entries if entry['date'] >= start + '-01')
+        occasion_reserves[tag] = max(0, saved - spent) / 100
+    occasions = sum(cents(value) for value in occasion_reserves.values())
+    deduction = credit - mom + spending + gas + subscriptions + occasions
+    return {'date': record_date, 'first_unpaid_month': first_date[:7], 'credit_basis': 'billing_cycles',
+            'credit_spent': credit / 100, 'mom_reimbursements': mom / 100,
+            'monthly': {month: {key: value / 100 for key, value in row.items()}
+                        for month, row in monthly.items()},
+            'spending_budget': spending / 100, 'gas_budget': gas / 100,
+            'subscription_budget': subscriptions / 100, 'occasion_funds': occasion_reserves,
+            'occasion_total': occasions / 100, 'total_deductions': deduction / 100}
+
 def write_net_worth(c,data):
-    c.execute('INSERT INTO net_worth_snapshots(record_date,values_json,updated_at) VALUES (?,?,?) ON CONFLICT(record_date) DO UPDATE SET values_json=excluded.values_json,updated_at=excluded.updated_at',(data['date'],json.dumps(data['values'],separators=(',',':')),now()))
+    values = data['values']
+    hysa = values.get('hysa', {})
+    adjustment = None
+    if hysa.get('cash') is not None:
+        adjustment = hysa_adjustment(c, data['date'])
+        hysa['total_evaluation'] = round(hysa['cash'] - adjustment['total_deductions'], 2)
+        total = hysa['total_evaluation'] + (values.get('amex_checking', {}).get('cash') or 0)
+        for account in ('rothira', 'brokerage'):
+            total += sum(values.get(account, {}).get(field) or 0 for field in ('cash', 'cash_invested', 'appreciation'))
+        values.setdefault('net_worth', {})['total_evaluation'] = round(total, 2)
+    c.execute('''INSERT INTO net_worth_snapshots(record_date,values_json,updated_at,hysa_adjustment_json)
+                 VALUES (?,?,?,?) ON CONFLICT(record_date) DO UPDATE SET
+                 values_json=excluded.values_json,updated_at=excluded.updated_at,
+                 hysa_adjustment_json=excluded.hysa_adjustment_json''',
+              (data['date'], json.dumps(values, separators=(',', ':')), now(),
+               json.dumps(adjustment, separators=(',', ':')) if adjustment else None))
 
 def workspace_state(c):
     row=c.execute("SELECT amount,updated_at FROM trading_workspace_settings WHERE name='hysa_deposit'").fetchone()
@@ -303,7 +425,11 @@ class Handler(SimpleHTTPRequestHandler):
             month=query.get('month',[None])[0]
             if date:datetime.strptime(date,'%Y-%m-%d')
             if month:datetime.strptime(month,'%Y-%m')
-            with LOCK,connect() as c:data=read_net_worth(c,date,month)
+            with LOCK,connect() as c:
+                data=read_net_worth(c,date,month)
+                calculation_date=date or (data['snapshot'] or {}).get('date')
+                if calculation_date:
+                    data['hysa_adjustment']=hysa_adjustment(c,calculation_date)
             data['can_edit']=self.can_edit();return self.send_json(200,data)
         if path=='/api/trading-workspace':
             with LOCK,connect() as c:data=workspace_state(c)
@@ -334,7 +460,7 @@ class Handler(SimpleHTTPRequestHandler):
                 validate_net_worth(data)
                 with LOCK,connect() as c:
                     write_net_worth(c,data)
-                    return self.send_json(200,read_net_worth(c))
+                    return self.send_json(200,read_net_worth(c, data['date']))
             if path=='/api/trading-workspace':
                 with LOCK,connect() as c:return self.send_json(200,update_workspace_deposit(c,data.get('amount'),data.get('action')))
             if path=='/api/trading-workspace/restore':

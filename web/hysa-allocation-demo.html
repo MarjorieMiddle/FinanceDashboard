@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HYSA allocation · Cash flow</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#292a28;background:#f8f7f3;font-variant-numeric:tabular-nums;--line:#e8e5df;--muted:#817d74;--orange:#a34b2d;--green:#417963}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}[hidden]{display:none!important}main{max-width:1280px;margin:auto;padding:36px 28px 64px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:28px}h1{font-size:32px;font-weight:650;letter-spacing:-1.2px;margin:0 0 8px}h2{font-size:19px;letter-spacing:-.4px;margin:0}p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}a{color:#746e65;text-decoration:none;font-size:13px}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}button{background:white;border:1px solid var(--line);border-radius:9px;padding:9px 14px;cursor:pointer;color:inherit}button:hover{border-color:#ad9a86}button:focus-visible,input:focus-visible{outline:2px solid #a66e48;outline-offset:2px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:16px}.stat{padding:20px}.stat span{color:var(--muted);font-size:13px;display:block;margin-bottom:9px}.stat strong{font-size:clamp(19px,2.7vw,29px);letter-spacing:-.9px;font-weight:650}.stat small{display:block;color:var(--muted);font-size:12px;margin-top:8px}.green{color:var(--green)}.orange{color:var(--orange)}.panel{padding:22px;margin-bottom:18px}.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.graph-wrap{overflow-x:auto;margin-top:18px;position:relative}canvas{width:100%;min-width:840px;display:block;height:590px}.chart-note{padding-top:14px;border-top:1px solid var(--line);font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.group{border:1px solid var(--line);border-radius:12px;padding:14px}.group h3{font-size:14px;margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #f1efeb;font-size:13px}.row:last-child{border:0}.dot{width:8px;height:8px;border-radius:3px;display:inline-block;margin-right:6px}.row input{width:100px;text-align:right;border:1px solid var(--line);padding:7px 8px;border-radius:7px;color:inherit;background:#fcfbf9}.row span:first-child{min-width:0}.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.details label{display:flex;align-items:center;gap:10px;font-size:13px;color:#59574f}.details input{width:110px;padding:8px;border:1px solid var(--line);border-radius:7px;background:#fcfbf9}.badge{color:#746e65;background:#f3f0e9;border-radius:20px;font-size:12px;padding:7px 12px}.warning{color:var(--orange)}@media(max-width:740px){main{padding:24px 14px}.stats{grid-template-columns:repeat(2,1fr)}.stat{padding:14px}.grid,.details{grid-template-columns:1fr}.panel{padding:16px}h1{font-size:27px}} 
+</style>
+</head>
+<body><main>
+<header><div><a href="/personal-finances.html">← Personal finances</a><h1>HYSA cash flow</h1><p id="snapshotLabel">Explore your savings allocations and obligations.</p></div><div class="controls"><span class="badge" id="dataStatus">Example data</span><button id="reload">Refresh saved data</button></div></header>
+<section class="stats" aria-label="Balance summary">
+<div class="stat"><span>HYSA cash</span><strong id="cashTotal">—</strong><small>Saved bank balance</small></div>
+<div class="stat"><span>Expected reimbursements</span><strong class="green" id="momTotal">—</strong><small>Mom's share</small></div>
+<div class="stat"><span>Credit obligations</span><strong class="orange" id="creditTotal">—</strong><small>Unpaid budget months</small></div>
+<div class="stat"><span>Adjusted HYSA</span><strong id="adjustedTotal">—</strong><small>After credit, upcoming budgets and occasion funds</small></div>
+</section>
+<section class="panel"><div class="panel-heading"><div><h2>Where your HYSA cash goes</h2><p>Follow each allocation from your balance and expected reimbursements.</p></div><button id="editToggle" aria-expanded="false">Edit demo amounts</button></div>
+<div class="graph-wrap"><canvas id="flow" aria-label="HYSA allocation Sankey chart; amounts are also listed below" role="img"></canvas></div><p id="chartNote" class="chart-note">Each band is proportional to its dollar amount. Small and zero allocations are listed below the chart.</p></section>
+<section class="panel" id="allocationPanel"><h2>Allocation breakdown</h2><p>Remaining occasion reserves and other allocations are editable in this demo. Changes stay on this page.</p>
+<div class="details" id="inputs" hidden></div><div class="grid" id="groups"></div></section>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const money=value=>Number(value).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const cents=value=>Math.round((Number(value)||0)*100)/100;
+const sum=values=>cents(values.reduce((total,value)=>total+Number(value||0),0));
+const monthOffset=(date,offset)=>{const [year,month]=date.split('-').map(Number);const next=new Date(year,month-1+offset,1);return `${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}`};
+const monthName=period=>new Date(`${period}-01T12:00:00`).toLocaleDateString('en-US',{month:'long'});
+const funds=[['Christmas','Holiday','Holiday'],["Mother’s Day","Mother's Day","Mother's Day"],["Father’s Day","Father's Day","Father's Day"],['Halloween','Halloween','Halloween'],...['Dad','Meghan','Julia','Mom','Dulce','Mellisa'].map(name=>[`${name} birthday`,`${name}${['Dulce','Mellisa'].includes(name)?' bday':' birthday budget'}`,`${name} birthday`])];
+const colors={Credit:'#c37b60',Core:'#d3a25c',Trading:'#8d82bb',Occasions:'#6a9ba1',Savings:'#57967c'};
+let editing=false;
+let model={date:'2026-12-20',cash:12000,months:[{name:'November',credit:1100,mom:250},{name:'December',credit:900,mom:150}],budget:200,gas:100,subscription:15,tradingProfit:700,tax:150,expenses:120,funds:funds.map(([name],i)=>({name,amount:[225,0,0,0,75,25,35,100,25,25][i]}))};
+const actual=(data,period,account)=>sum(['actual_first','actual_second'].map(field=>data[period]?.[account]?.[field]));
+async function load(){
+ try{
+  if(location.protocol==='file:')throw Error('Open through the dashboard for saved data');
+  const {tagAmount}=await import('./expense-tags.js');
+  const response=await Promise.all(['/api/net-worth','/api/income-inputs','/api/income-tracker','/api/state','/api/trading-workspace'].map(async url=>{const r=await fetch(url);if(!r.ok)throw Error('Data unavailable');return r.json()}));
+  const [net,income,tracker,trades,workspace]=response;const snapshot=net.snapshot;
+  if(!snapshot||snapshot.values?.hysa?.cash==null)throw Error('No HYSA snapshot');
+  const date=snapshot.date,year=date.slice(0,4),period=date.slice(0,7),day=Number(date.slice(8));
+  const entries=tracker.entries.filter(entry=>entry.category==='Spent'&&entry.date<=date);
+  const forMonth=month=>entries.filter(entry=>entry.date.startsWith(month));
+  const creditEntries=month=>forMonth(month).filter(entry=>['CapitalOne','Chase'].includes(entry.source));
+  const months=net.hysa_adjustment?.monthly ? Object.entries(net.hysa_adjustment.monthly).map(([month,values])=>({name:monthName(month),credit:values.credit_spent,mom:values.mom_reimbursements})) : (day<2?[-2,-1,0]:[-1,0]).map(offset=>{const month=monthOffset(date,offset);return {name:monthName(month),credit:sum(creditEntries(month).map(e=>e.amount)),mom:sum(forMonth(month).map(e=>tagAmount(e,'Mom')))}});
+  const taxable=sum(trades.entries.filter(e=>e.date<=date&&e.date.startsWith(year)&&['i','w'].includes(e.account)).map(e=>e.amount));
+  const tax=cents(Math.max(0,taxable)*.15),expenses=cents(workspace.day_trading_expenses);
+  model={date,cash:snapshot.values.hysa.cash,months,budget:Math.max(0,actual(income.values,period,'Net checking')),gas:Math.max(0,actual(income.values,period,'GAS')),subscription:Math.max(0,actual(income.values,period,'Subscription')),tradingProfit:Math.max(0,cents(workspace.hysa_deposit_amount-tax-expenses)),tax,expenses,funds:funds.map(([name,account,tag])=>({name,amount:net.hysa_adjustment?.occasion_funds?.[tag]??0}))};
+  $('dataStatus').textContent='Saved dashboard data';
+ }catch(error){$('dataStatus').textContent='Example data · local API unavailable';}
+ render();
+}
+function computed(){
+ const credit=sum(model.months.map(m=>m.credit)),mom=sum(model.months.map(m=>m.mom));
+ const occasionReserve=sum(model.funds.map(fund=>fund.amount));
+ const adjusted=cents(model.cash+mom-credit-model.budget-model.gas-model.subscription-occasionReserve);
+ const groups=[{name:'Credit',label:'Credit payments',children:model.months.map(m=>({name:`${m.name} credit`,amount:m.credit}))},{name:'Core',label:'Upcoming spending reserves',children:[{name:'Net checking',amount:model.budget},{name:'Gas',amount:model.gas},{name:'Subscriptions',amount:model.subscription}]},{name:'Trading',label:'Trading reserves',children:[{name:'Day trading profits',amount:model.tradingProfit},{name:'Trading tax reserve',amount:model.tax},{name:'Trading expenses',amount:model.expenses}]},{name:'Occasions',label:'Occasion funds',children:model.funds}];
+ groups.forEach(g=>g.amount=sum(g.children.map(c=>c.amount)));
+ const available=cents(model.cash+mom-sum(groups.map(g=>g.amount)));
+ groups.push({name:'Savings',label:'Net HYSA',amount:available,children:[{name:'Unallocated savings',amount:available}]});
+ return {credit,mom,adjusted,groups,available};
+}
+function field(label,value,change){const row=document.createElement('label');row.className='row';const name=document.createElement('span');name.textContent=label;row.append(name);if(editing&&change){const input=document.createElement('input');input.type='number';input.min='0';input.step='.01';input.value=value;input.setAttribute('aria-label',label);input.addEventListener('change',()=>{change(Math.max(0,cents(input.value)));render()});row.append(input)}else{const amount=document.createElement('strong');amount.textContent=money(value);row.append(amount)}return row}
+function render(){const c=computed();$('snapshotLabel').textContent=`Balance snapshot · ${new Date(`${model.date}T12:00:00`).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`;
+ for(const [id,value] of [['cashTotal',model.cash],['momTotal',c.mom],['creditTotal',c.credit],['adjustedTotal',c.adjusted]])$(id).textContent=money(value);
+ const inputs=$('inputs');inputs.hidden=!editing;inputs.replaceChildren(field('HYSA cash',model.cash,v=>model.cash=v),...model.months.flatMap(m=>[field(`${m.name} credit`,m.credit,v=>m.credit=v),field(`${m.name} Mom reimbursement`,m.mom,v=>m.mom=v)]));
+ 
+ $('groups').replaceChildren();const keys={ 'Net checking':'budget','Gas':'gas','Subscriptions':'subscription','Day trading profits':'tradingProfit','Trading tax reserve':'tax','Trading expenses':'expenses'};
+ for(const g of c.groups){const section=document.createElement('section');section.className='group';const title=document.createElement('h3');title.textContent=`${g.label} · ${money(g.amount)}`;title.style.color=colors[g.name];section.append(title);for(const item of g.children){let update=keys[item.name]?v=>model[keys[item.name]]=v:g.name==='Occasions'?v=>model.funds.find(f=>f.name===item.name).amount=v:null;section.append(field(item.name,item.amount,update))}$('groups').append(section)}
+ $('chartNote').textContent=c.available<0?`Allocations exceed available cash by ${money(-c.available)}. Revise the demo earmarks to balance the chart.`:'Band widths represent dollar amounts. Budget and trading earmarks are editable estimates within the balance; they are not additional assets. Upcoming subscription reserves use saved Income Input allocations.';
+ $('chartNote').classList.toggle('warning',c.available<0);draw(c);
+}
+function draw({groups,mom,available}){const canvas=$('flow'),width=Math.max(840,canvas.clientWidth),dpr=devicePixelRatio||1;const left=30,middle=width*.43,right=width*.72,node=12,top=74;const active=groups.filter(g=>g.amount>0);const total=Math.max(model.cash+mom,sum(active.map(g=>g.amount)),1);const scale=345/total;const height=Math.max(670,top+sum(active.flatMap(g=>g.children.filter(c=>c.amount>0).map(c=>Math.max(c.amount*scale,36)+8)))+25);canvas.style.height=`${height}px`;canvas.width=width*dpr;canvas.height=height*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,width,height);const gap=48;const sourceX=left,sourceY=top+70;
+ const text=(label,x,y,amount,color='#292a28')=>{ctx.fillStyle=color;ctx.font='600 13px system-ui';ctx.fillText(label,x,y);ctx.fillStyle='#817d74';ctx.font='12px system-ui';ctx.fillText(money(amount),x,y+17)};
+ const band=(x1,y1,x2,y2,h,color)=>{if(h<=0)return;const bend=(x2-x1)*.48;ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(x1+bend,y1,x2-bend,y2,x2,y2);ctx.lineTo(x2,y2+h);ctx.bezierCurveTo(x2-bend,y2+h,x1+bend,y1+h,x1,y1+h);ctx.closePath();ctx.fillStyle=color;ctx.fill()};
+ ctx.fillStyle='#908a7e';ctx.font='600 12px system-ui';ctx.fillText('AVAILABLE CASH',left,25);ctx.fillText('ALLOCATION',middle,25);ctx.fillText('BRANCHES',right,25);
+ const cashH=model.cash*scale,momH=mom*scale;const sourceRows=[{name:'HYSA cash',amount:model.cash,y:sourceY,color:'#aaa28c'},{name:'Mom reimbursement',amount:mom,y:sourceY+cashH+24,color:'#6a9c82'}];
+ let sourceIndex=0,used=0,groupY=top,terminalY=top;for(const g of active){const gh=g.amount*scale;let remaining=gh,offset=0;while(remaining>0.0001&&sourceIndex<sourceRows.length){const src=sourceRows[sourceIndex],capacity=src.amount*scale-used;const take=Math.min(remaining,Math.max(0,capacity));band(sourceX+node,src.y+used,middle,groupY+offset,take,colors[g.name]+'61');remaining-=take;offset+=take;used+=take;if(capacity-take<.0001){sourceIndex++;used=0}}ctx.fillStyle=colors[g.name];ctx.fillRect(middle,groupY,node,gh);text(g.label,middle+20,groupY-7,g.amount);let gy=groupY;for(const child of g.children.filter(c=>c.amount>0)){const h=child.amount*scale;band(middle+node,gy,right,terminalY,h,colors[g.name]+'48');ctx.fillStyle=colors[g.name];ctx.fillRect(right,terminalY,node,Math.max(1,h));text(child.name,right+19,terminalY+10,child.amount);gy+=h;terminalY+=Math.max(h,36)+8}groupY+=gh+gap}
+ for(const src of sourceRows.filter(s=>s.amount>0)){ctx.fillStyle=src.color;ctx.fillRect(sourceX,src.y,node,src.amount*scale);text(src.name,sourceX+18,src.y-10,src.amount)}
+ if(available<0){ctx.fillStyle='#a34b2d';ctx.font='13px system-ui';ctx.fillText('Allocation shortfall',left,555)}
+}
+$('editToggle').addEventListener('click',()=>{editing=!editing;$('editToggle').setAttribute('aria-expanded',String(editing));$('editToggle').textContent=editing?'Done editing':'Edit demo amounts';render()});$('reload').addEventListener('click',load);window.addEventListener('resize',()=>draw(computed()));render();load();
+</script></body></html>
