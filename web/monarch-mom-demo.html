@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monarch · Mom reimbursement demo</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182d40;background:#f4f7fa;--purple:#8d5da4}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#e4eef7,transparent 38rem),#f4f7fa;line-height:1.45}
+    .demo-shell{max-width:1240px;margin:auto;padding:30px 24px 64px}
+    .back{font-size:13px;font-weight:700;color:#365d7e;text-decoration:none}
+    .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:20px 0 24px}
+    h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.055em;margin:6px 0 12px}
+    h2{font-size:19px;letter-spacing:-.025em;margin:0 0 5px}h3{font-size:15px;margin:0}
+    .description{color:#63778c;margin:0;max-width:65ch;font-size:14px}
+    .sample-label{color:#315d83;font-size:12px;font-weight:750;display:inline-flex;align-items:center;gap:6px}
+    .sample-label::before{content:"";width:8px;height:8px;background:#4e91bc;border-radius:50%}
+    .button{border:1px solid #d3e0e9;background:#fff;border-radius:11px;color:#315d83;padding:10px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:40px}
+    .button:hover{background:#edf5fb}.button.primary{background:#245b89;border-color:#245b89;color:white}.button.primary:hover{background:#19486f}
+    .button[aria-pressed=true]{background:#f2eaf8;color:#68427a;border-color:#d9bfe6}
+    .panel-demo{background:#fff;border:1px solid #dce5ed;border-radius:22px;padding:22px;box-shadow:0 12px 35px rgba(32,58,82,.065);min-width:0}
+    .panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+    .panel-heading p{margin:0;color:#63778c;font-size:13px}
+    .demo-grid{display:grid;grid-template-columns:minmax(285px,.9fr) minmax(0,2fr);gap:18px;align-items:start}
+    .purchase-list{display:grid;gap:10px}
+    .purchase{border:1px solid #e1e8ef;border-radius:14px;padding:14px;background:#fcfdff;transition:background .25s,border-color .25s}
+    .purchase.is-resolved{background:#f5faf7;border-color:#d7e8dc}
+    .purchase-top{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+    .purchase-top strong{font-size:14px}.purchase-amount{font-size:18px;font-weight:780;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#243d54;white-space:nowrap}
+    .purchase-meta{font-size:12px;color:#657b8d;margin:5px 0 10px}
+    .mom-tag{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:4px 7px 4px 10px;background:#f5eafa;color:#77458b;font-weight:750;font-size:12px;white-space:nowrap}
+    .mom-tag.is-resolved{background:#e7f3ea;color:#427353;padding:6px 10px}
+    .mom-resolve{border:0;border-radius:50%;width:25px;height:25px;display:inline-grid;place-items:center;background:#e3c9ef;color:#6b3b80;font-size:20px;line-height:1;cursor:pointer;padding:0}
+    .mom-resolve:hover{background:#cda4e0}.resolved-label{font-weight:700}
+    .personal{font-size:12px;color:#63778c;margin:9px 0 0}
+    .spending-totals{display:flex;justify-content:space-between;gap:10px;padding:14px 2px 0;margin-top:12px;border-top:1px solid #e3eaf0;font-size:13px;color:#62788e}
+    .spending-totals strong{color:#172b40;display:block;font-size:21px;letter-spacing:-.035em;margin-top:3px}
+    .action-status{margin:15px 0 0;padding:12px;border-radius:11px;background:#f4f8fb;color:#4a677d;font-size:13px;min-height:44px}
+    .chart-scroll{overflow-x:auto;border:1px solid #e8eef3;background:linear-gradient(150deg,#fbfdff,#fff);border-radius:15px}
+    #flow{width:100%;min-width:670px;height:auto;display:block}
+    #flow text{font-family:inherit;font-variant-numeric:tabular-nums;fill:#192f43}
+    #flow .head{font-size:13px;font-weight:750;fill:#61778a}
+    #flow .headline{font-size:21px;font-weight:780;letter-spacing:-.035em}
+    #flow .label{font-size:13px;font-weight:750}
+    #flow .value{font-size:12px;fill:#5e7487}
+    #flow .flow{fill-opacity:.43;transition:opacity .2s,fill-opacity .2s}
+    #flow .mark{transition:opacity .2s;cursor:default}
+    #flow .mark:hover,#flow .mark:focus{outline:none;fill-opacity:.95}
+    #flow .mark:focus-visible .outline{stroke:#2c729f;stroke-width:1.3;fill:#eef5fb}
+    #flow .dimmed{opacity:.13}
+    #flow .mom-highlight{fill-opacity:.85}
+    #flow>g{animation:appear .4s cubic-bezier(.2,.8,.25,1)}
+    @keyframes appear{from{opacity:.1;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    .reimbursement{margin-top:14px;padding:18px;border:1px solid #eee4f2;background:#fcf9ff;border-radius:16px}
+    .reimbursement.is-focused{border-color:#a47ab8;box-shadow:0 0 0 3px #a47ab822}
+    .reimbursement-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+    .reimbursement-head strong{font-size:27px;letter-spacing:-.04em;color:#65427a;white-space:nowrap}
+    .reimbursement-track{height:12px;display:flex;overflow:hidden;border-radius:10px;margin:12px 0;background:#ede7f3}
+    .reimbursement-track span{height:100%;transition:width .65s cubic-bezier(.2,.8,.2,1)}
+    #resolvedBar{background:#4d9870}#outstandingBar{background:#a47ab8}
+    .reimbursement-values{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:#65798b}
+    .reimbursement-values strong{display:block;margin-top:3px;font-variant-numeric:tabular-nums;font-size:20px;letter-spacing:-.025em}
+    .green{color:#357955}.purple{color:#814c99}
+    .lower-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+    .table-scroll{overflow:auto}
+    table{border-collapse:collapse;width:100%;min-width:500px;font-size:13px}thead th{text-align:left;background:#f2f6f9;color:#536e86;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.035em}
+    th,td{padding:11px 9px;border-bottom:1px solid #e5edf3;text-align:left;vertical-align:middle}
+    .right{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .table-resolved{color:#427353;font-weight:750}tfoot td,tfoot th{font-weight:750}
+    .budget-summary{margin-top:13px;display:flex;gap:12px;flex-wrap:wrap;color:#65798b;font-size:12px}
+    .budget-summary span{flex:1;min-width:100px;padding:10px 12px;background:#eef5fa;border-radius:9px}
+    .budget-summary strong{display:block;margin-top:2px;font-size:18px;color:#1f3850}
+    .balance-flow{margin:12px 0 0;padding:0}
+    .balance-flow div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #e4ebf0;font-size:13px}
+    .balance-flow dt{color:#536e86}.balance-flow dd{margin:0;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .balance-flow .adjusted{margin-top:4px;padding:14px 12px;border:none;border-radius:11px;background:#eaf6ee;font-size:15px}
+    .balance-flow .adjusted dt,.balance-flow .adjusted dd{color:#236344;font-weight:800}
+    .note{margin:12px 0 0;color:#63778c;font-size:13px;line-height:1.55}
+    .integration{margin-top:18px;padding:18px 22px;border:1px solid #dce5ed;border-radius:16px;background:#edf3f8;font-size:13px;color:#435f77}
+    .integration strong{color:#213f58}
+    dialog{width:min(420px,calc(100% - 30px));border:1px solid #d9e3ec;border-radius:20px;box-shadow:0 28px 70px #172b4033;padding:25px;background:#fff;color:#172b40}
+    dialog::backdrop{background:#142e464e;backdrop-filter:blur(3px)}
+    dialog p{color:#536e86;font-size:14px;margin:10px 0 20px}
+    .dialog-actions{display:flex;justify-content:flex-end;gap:10px}
+    @media(max-width:900px){.demo-grid,.lower-grid{grid-template-columns:1fr}.purchase-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:550px){.demo-shell{padding:20px 12px 40px}.panel-demo{padding:16px;border-radius:16px}.purchase-list{grid-template-columns:1fr}.hero{margin-bottom:18px}.spending-totals{gap:6px}.spending-totals strong{font-size:18px}}
+    @media(prefers-reduced-motion:reduce){#flow>g{animation:none}.reimbursement-track span,#flow .flow,#flow .mark,.purchase{transition:none}}
+  </style>
+</head>
+<body>
+  <main class="demo-shell">
+    <a class="back" href="income-monarch.html#top">‹ Back to Monarch</a>
+    <header class="hero">
+      <div>
+        <span class="sample-label">Interactive sample · December 2026</span>
+        <h1>Monarch &amp; Mom reimbursements</h1>
+        <p class="description">Click the × beside any outstanding Mom tag, then confirm the repayment. Watch the same saved status appear in each connected view.</p>
+      </div>
+      <button id="reset" class="button" type="button">Reset demo</button>
+    </header>
+    <div class="demo-grid">
+      <section class="panel-demo" aria-labelledby="spending-title">
+        <header class="panel-heading"><div><h2 id="spending-title">Income Tracker · Spending</h2><p>Sample purchases with split allocations</p></div></header>
+        <div id="purchases" class="purchase-list"></div>
+        <div class="spending-totals">
+          <div>Total Mom <strong id="spendingMom"></strong></div>
+          <div>Total spent <strong id="personalSpent"></strong></div>
+        </div>
+        <p id="actionStatus" class="action-status" role="status" aria-live="polite">Choose a Mom tag to resolve.</p>
+      </section>
+      <section class="panel-demo" aria-labelledby="monarch-title">
+        <header class="panel-heading">
+          <div><h2 id="monarch-title">Monarch · Cash flow</h2><p>Income sources and saved monthly allocations</p></div>
+          <button id="focusMom" class="button" aria-pressed="false" type="button">Focus Mom</button>
+        </header>
+        <div class="chart-scroll"><svg id="flow" viewBox="0 0 790 382" role="group" aria-label="Sample Monarch cash flow"></svg></div>
+        <section id="reimbursementPanel" class="reimbursement" aria-labelledby="reimbursement-title">
+          <div class="reimbursement-head"><h3 id="reimbursement-title">Mom reimbursements · total reimbursable</h3><strong id="momTotal"></strong></div>
+          <div id="reimbursementTrack" class="reimbursement-track" role="img" aria-label="Resolved and outstanding reimbursements">
+            <span id="resolvedBar"></span><span id="outstandingBar"></span>
+          </div>
+          <div class="reimbursement-values">
+            <div>Resolved <strong id="resolvedAmount" class="green"></strong></div>
+            <div>Outstanding <strong id="outstandingAmount" class="purple"></strong></div>
+          </div>
+        </section>
+      </section>
+    </div>
+    <div class="lower-grid">
+      <section class="panel-demo" aria-labelledby="itemized-title">
+        <header class="panel-heading"><div><h2 id="itemized-title">Personal Finances · Itemized Table</h2><p>December spending funded by November's Income Input</p></div></header>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Transaction</th><th>Mom tag</th><th class="right">Charged</th><th class="right">Budget spending</th></tr></thead>
+            <tbody id="itemizedRows"></tbody>
+            <tfoot><tr><th colspan="3">Total budget spending · all sample purchases</th><td class="right" id="itemizedTotal"></td></tr></tfoot>
+          </table>
+        </div>
+        <div class="budget-summary">
+          <span>November budget<strong id="previousBudget"></strong></span>
+          <span>December spending<strong id="budgetSpending"></strong></span>
+          <span>Remaining<strong id="budgetRemaining"></strong></span>
+        </div>
+      </section>
+      <section class="panel-demo" aria-labelledby="hysa-title">
+        <header class="panel-heading"><div><h2 id="hysa-title">Personal Finances · HYSA</h2><p>Example saved net worth calculation</p></div></header>
+        <dl id="hysaRows" class="balance-flow"></dl>
+        <p class="note">The HYSA formula includes Mom's tagged share as an offset against the credit obligation. Resolving a tag records its repayment status; the bank balance is recorded separately.</p>
+      </section>
+    </div>
+    <div class="integration"><strong>How the real site connects:</strong> Spending saves the entry's resolved flag. Monarch and Personal Finances read the same saved entry when the views refresh. This demo simulates that refresh locally using sample data.</div>
+  </main>
+  <dialog id="confirmDialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Resolve this Mom entry?</h2>
+      <p id="confirmText"></p>
+      <div class="dialog-actions">
+        <button class="button" value="cancel" type="submit">Cancel</button>
+        <button class="button primary" id="confirmResolve" value="resolve" type="submit">Resolve</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module">
+    // Direct-file preview: a frozen copy of the same calculation helpers used by the live site.
+    function standaloneHelpers(){
+      const expense=(()=>{
+        // Explicit allocations are used for split-tag purchases. Older entries retain
+        // their original single-tag and budget amount behavior.
+        function entryTags(entry) {
+          return entry.tag_allocations ? Object.keys(entry.tag_allocations) : entry.tag ? [entry.tag] : [];
+        }
+
+        function tagAmount(entry, tag) {
+          if (entry.tag_allocations) return Number(entry.tag_allocations[tag]) || 0;
+          if (entry.tag !== tag) return 0;
+          return Math.max(0, Math.round(Number(entry.amount) * 100) - Math.round((Number(entry.budget_amount) || 0) * 100)) / 100;
+        }
+
+        function unallocatedAmount(entry) {
+          const cents = Math.round(Number(entry.amount) * 100);
+          if (!entry.tag_allocations) return entry.tag ? (cents - Math.round(tagAmount(entry, entry.tag) * 100)) / 100 : cents / 100;
+          const allocated = Object.values(entry.tag_allocations || {}).reduce((sum, value) => sum + Math.round(value * 100), 0);
+          return Math.max(0, cents - allocated) / 100;
+        }
+        return {entryTags,tagAmount,unallocatedAmount};
+      })();
+      const subscription=(()=>{
+        // The saved due date is also the first month of the recurring subscription.
+        const key = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        function matchesSubscription(subscription, description) {
+          const merchant = key(subscription.description.replace(/\s*\([^)]*\)/g, ''));
+          return merchant.length > 2 && key(description).includes(merchant);
+        }
+
+        function activeSubscription(subscriptions, entry) {
+          if (entry.category !== 'Spent') return undefined;
+          return subscriptions.filter(subscription => subscription.due_date.slice(0, 7) <= entry.date.slice(0, 7)
+            && matchesSubscription(subscription, entry.description))
+            .sort((a, b) => b.description.length - a.description.length)[0];
+        }
+
+        function defaultSubscriptionBudget(subscription) {
+          return key(subscription.description) === 'chatgpt' ? 10 : Number(subscription.amount);
+        }
+
+        function subscriptionEntryBudget(entry, subscriptions) {
+          const subscription = activeSubscription(subscriptions, entry);
+          if (!subscription) return undefined;
+          return entry.budget_amount ?? defaultSubscriptionBudget(subscription);
+        }
+
+        // Use the most recent matching budget through the requested month. New
+        // subscriptions without a charge yet use their default budget.
+        function subscriptionBudget(subscription, entries, period) {
+          const latest = entries.filter(entry => entry.category === 'Spent'
+            && entry.date.slice(0, 7) >= subscription.due_date.slice(0, 7)
+            && entry.date.slice(0, 7) <= period && matchesSubscription(subscription, entry.description))
+            .sort((a, b) => b.date.localeCompare(a.date)
+              || Number(b.budget_amount != null) - Number(a.budget_amount != null)
+              || Number(b.amount) - Number(a.amount))[0];
+          return latest?.budget_amount ?? defaultSubscriptionBudget(subscription);
+        }
+
+        function subscriptionBreakdown(subscriptions, entries, period, cadence = 'Monthly', startDay = 1, endDay = 31) {
+          return subscriptions.filter(subscription => {
+            const dueDate = subscription.due_date;
+            const day = Number(dueDate?.slice(8, 10));
+            return subscription.cadence === cadence && dueDate && dueDate.slice(0, 7) <= period
+              && day >= startDay && day <= endDay && Number.isInteger(day);
+          }).map(subscription => ({
+            name: subscription.description,
+            cents: Math.round(subscriptionBudget(subscription, entries, period) * 100)
+          }));
+        }
+
+        function subscriptionTotal(subscriptions, entries, period, cadence = 'Monthly', startDay = 1, endDay = 31) {
+          const cents = subscriptionBreakdown(subscriptions, entries, period, cadence, startDay, endDay)
+            .reduce((total, subscription) => total + subscription.cents, 0);
+          return cents / 100;
+        }
+
+        function missingSubscriptions(subscriptions, charges, period) {
+          return subscriptions.filter(subscription => {
+            const start = subscription.due_date.slice(0, 7);
+            return start <= period && (subscription.cadence === 'Monthly' || start.slice(5) === period.slice(5))
+              && !charges.some(entry => entry.date.slice(0, 7) === period && matchesSubscription(subscription, entry.description));
+          });
+        }
+        return {matchesSubscription,activeSubscription,defaultSubscriptionBudget,subscriptionEntryBudget,subscriptionBudget,subscriptionBreakdown,subscriptionTotal,missingSubscriptions};
+      })();
+      const personal=(()=>{
+        const {entryTags, tagAmount, unallocatedAmount}=expense;
+        const {subscriptionEntryBudget}=subscription;
+
+        const excludedFromAutomaticBudgetTags = ['Mom', 'Day Trading', 'Gas', 'Holiday', "Mother's Day", "Father's Day", 'Halloween', 'Dad birthday', 'Meghan birthday', 'Julia birthday', 'Mom birthday', 'Dulce birthday', 'Mellisa birthday'];
+        // Statement dates supplied by Capital One. Future cycles fall back to the
+        // regular closing day of the 8th until statement dates are known.
+        const capitalOneCycleOverrides = {
+          '2026-10': { start: '2026-10-09', end: '2026-11-07' },
+          '2026-11': { start: '2026-11-08', end: '2026-12-08' }
+        };
+        function dateKey(year, month, day) {
+          const date = new Date(year, month, day);
+          return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatCycleDate(key) {
+          const [year, month, day] = key.split('-').map(Number);
+          return new Date(year, month - 1, day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function cardDueDate(period) {
+          return dateKey(period.year, period.month + 2, 2);
+        }
+
+        function cardCycle(period, source) {
+          const periodKey = `${period.year}-${String(period.month + 1).padStart(2, '0')}`;
+          const override = source === 'CapitalOne' ? capitalOneCycleOverrides[periodKey] : null;
+          if (override) return {
+            ...override,
+            label: `${formatCycleDate(override.start)} – ${formatCycleDate(override.end)}`,
+            closingDay: Number(override.end.slice(8, 10))
+          };
+          const closingDay = source === 'CapitalOne' ? 8 : 5;
+          const previousPeriod = new Date(period.year, period.month - 1, 1);
+          const previousKey = dateKey(previousPeriod.getFullYear(), previousPeriod.getMonth(), 1).slice(0, 7);
+          const previousOverride = source === 'CapitalOne' ? capitalOneCycleOverrides[previousKey] : null;
+          const startingDay = previousOverride ? Number(previousOverride.end.slice(8, 10)) + 1 : closingDay + 1;
+          return {
+            start: dateKey(period.year, period.month, startingDay),
+            end: dateKey(period.year, period.month + 1, closingDay),
+            label: `${formatCycleDate(dateKey(period.year, period.month, startingDay))} – ${formatCycleDate(dateKey(period.year, period.month + 1, closingDay))}`,
+            closingDay
+          };
+        }
+
+        function budgetRecordsForPeriod(period, entries) {
+          const monthStart = dateKey(period.year, period.month, 1);
+          const monthEnd = dateKey(period.year, period.month + 1, 0);
+          return entries.filter(entry =>
+            entry.category === 'Spent' && ['CapitalOne', 'Chase', 'Debit'].includes(entry.source) && entry.date >= monthStart && entry.date <= monthEnd
+          );
+        }
+
+        // GAS is funded from the prior month's GAS allocation.  A tagged gas
+        // purchase counts toward the general spending budget only after that
+        // allocation has been used up, in chronological purchase order.
+        function gasBudgetSpendingAmounts(records, gasBudget) {
+          let remaining = Number.isFinite(Number(gasBudget)) ? Math.max(0, Number(gasBudget)) : Infinity;
+          return new Map(records.filter(entry => entryTags(entry).includes('Gas')).map(entry => {
+            const purchase = tagAmount(entry, 'Gas');
+            const excess = Math.max(0, purchase - remaining);
+            remaining = Math.max(0, remaining - purchase);
+            return [entry.id, excess];
+          }));
+        }
+
+        function entryInCardCycle(entry, period) {
+          if (!['CapitalOne', 'Chase'].includes(entry.source)) return false;
+          const cycle = cardCycle(period, entry.source);
+          return entry.date >= cycle.start && entry.date <= cycle.end;
+        }
+
+        function gasBonusFromFirstWtdc(records) {
+          const firstWtdc = records.filter(entry => entry.category === 'WTDC').sort((a, b) => a.date.localeCompare(b.date))[0];
+          return firstWtdc ? Math.min(91.84, Number(firstWtdc.amount)) : 0;
+        }
+
+        function previousMonthKey(period) {
+          const [year, month] = period.split('-').map(Number);
+          const date = new Date(year, month - 2, 1);
+          return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function gasSpentInMonth(period, entries) {
+          return entries
+            .filter(entry => entry.category === 'Spent' && entryTags(entry).includes('Gas') && entry.date?.slice(0, 7) === period)
+            .reduce((total, entry) => total + (entry.tag_allocations ? tagAmount(entry, 'Gas') : Number(entry.amount)), 0);
+        }
+
+        function hasGasActivity(period, entries, incomeData) {
+          return Boolean(incomeData[period]?.GAS) || entries.some(entry =>
+            entry.date?.slice(0, 7) === period && (entry.category === 'WTDC' || (entry.category === 'Spent' && entryTags(entry).includes('Gas')))
+          );
+        }
+
+        // The first-half GAS amount is the new month's allocation plus everything
+        // left from the previous month (or minus its GAS overspending).
+        function gasBudgetForPeriod(period, entries, incomeData, { useSavedGas = true, visited = new Set() } = {}) {
+          if (visited.has(period)) return 0;
+          visited.add(period);
+          const savedGas = actualMonthAmount(incomeData[period]?.GAS);
+          if (useSavedGas && savedGas !== undefined) return savedGas;
+
+          const base = gasBonusFromFirstWtdc(entries.filter(entry => entry.date?.slice(0, 7) === period));
+          const priorPeriod = previousMonthKey(period);
+          if (!hasGasActivity(priorPeriod, entries, incomeData)) return base;
+          const carryover = gasBudgetForPeriod(priorPeriod, entries, incomeData, { visited }) - gasSpentInMonth(priorPeriod, entries);
+          return Math.round((base + carryover) * 100) / 100;
+        }
+
+        function splitBudgetAmount(entry, gasBudgetAmounts) {
+          return unallocatedAmount(entry) + (gasBudgetAmounts.get(entry.id) || 0)
+            + entryTags(entry).filter(tag => !excludedFromAutomaticBudgetTags.includes(tag)).reduce((sum, tag) => sum + tagAmount(entry, tag), 0);
+        }
+
+        function budgetSpendingValue(entry, gasBudgetAmounts, period, subscriptions) {
+          const isEarlierCycle = ['CapitalOne', 'Chase'].includes(entry.source) && !entryInCardCycle(entry, period);
+          if (isEarlierCycle && entryTags(entry).length) return null;
+          if (entry.tag_allocations) return splitBudgetAmount(entry, gasBudgetAmounts);
+          if (entry.budget_amount !== null && entry.budget_amount !== '' && Number.isFinite(Number(entry.budget_amount))) return Number(entry.budget_amount);
+          const subscriptionBudget = subscriptionEntryBudget(entry, subscriptions);
+          if (subscriptionBudget !== undefined) return subscriptionBudget;
+          if (entryTags(entry).includes('Gas')) return gasBudgetAmounts.get(entry.id) || null;
+          return excludedFromAutomaticBudgetTags.includes(entry.tag) ? null : Number(entry.amount);
+        }
+
+        function actualMonthAmount(row) {
+          const first = row?.actual_first;
+          const second = row?.actual_second;
+          const hasFirst = Number.isFinite(parseAmount(first)) && first !== '';
+          const hasSecond = Number.isFinite(parseAmount(second)) && second !== '';
+          return hasFirst || hasSecond ? (hasFirst ? parseAmount(first) : 0) + (hasSecond ? parseAmount(second) : 0) : undefined;
+        }
+
+        function parseAmount(value) {
+          const normalized = String(value ?? '').replaceAll(',', '').trim();
+          return normalized === '' ? NaN : Number(normalized);
+        }
+
+        return {excludedFromAutomaticBudgetTags,dateKey,formatCycleDate,cardDueDate,cardCycle,budgetRecordsForPeriod,gasBudgetSpendingAmounts,entryInCardCycle,previousMonthKey,gasSpentInMonth,gasBudgetForPeriod,budgetSpendingValue,actualMonthAmount};
+      })();
+      const insights=(()=>{
+        const {tagAmount}=expense;
+        const {activeSubscription, subscriptionBreakdown}=subscription;
+        const {
+          actualMonthAmount, previousMonthKey, budgetRecordsForPeriod,
+          gasBudgetForPeriod, gasSpentInMonth, gasBudgetSpendingAmounts,
+          budgetSpendingValue, entryInCardCycle, dateKey
+        }=personal;
+
+        const cents = value => Math.round(Number(value || 0) * 100);
+        const sum = (records, value) => records.reduce((total, record) => total + cents(value(record)), 0);
+        const monthLabel = month => new Date(month + '-01T12:00:00').toLocaleDateString('en-US', {month:'short', year:'numeric'});
+        const tagTotal = (records, tag) => sum(records.filter(entry => entry.category === 'Spent'), entry => tagAmount(entry, tag));
+        const localDate = value => {
+          const date = new Date(value);
+          return Number.isNaN(date.getTime()) ? '' : dateKey(date.getFullYear(), date.getMonth(), date.getDate());
+        };
+
+        function budgetDetails(period, entries, subscriptions, incomeInputs) {
+          const months = period === 'all'
+            ? [...new Set([...Object.keys(incomeInputs), ...entries.map(entry => entry.date.slice(0, 7))])].sort()
+            : [period];
+          let available = 0, knownMonths = 0, spending = 0, subscriptionSpending = 0;
+          let gasBudget = 0, gasSpent = 0, gasRemaining = null, gasKnownMonths = 0;
+          let capitalOne = 0, chase = 0, debit = 0;
+          for (const month of months) {
+            const previous = previousMonthKey(month);
+            const priorAllocation = actualMonthAmount(incomeInputs[previous]?.['Net checking']);
+            if (priorAllocation !== undefined) {
+              available += cents(priorAllocation);
+              knownMonths++;
+            }
+            const priorGas = actualMonthAmount(incomeInputs[previous]?.GAS);
+            const spentGas = cents(gasSpentInMonth(month, entries));
+            if(priorGas !== undefined){
+              gasBudget += cents(priorGas);
+              gasKnownMonths++;
+            }
+            gasSpent += spentGas;
+            gasRemaining = priorGas === undefined ? null : cents(priorGas) - spentGas;
+            const [year, number] = month.split('-').map(Number);
+            const selected = {year, month: number - 1};
+            const rows = budgetRecordsForPeriod(selected, entries)
+              .sort((a, b) => a.date.localeCompare(b.date) || a.description.localeCompare(b.description));
+            // Match the Itemized Table's GAS fallback for Budget Spending. Carryover
+            // itself requires the previous month's recorded actual Income Input.
+            const itemizedGasBudget = priorGas ?? (gasBudgetForPeriod(previous, entries, incomeInputs) || undefined);
+            const gasAmounts = gasBudgetSpendingAmounts(rows, itemizedGasBudget);
+            for (const entry of rows) {
+              const amount = budgetSpendingValue(entry, gasAmounts, selected, subscriptions);
+              if (!Number.isFinite(amount)) continue;
+              spending += cents(amount);
+              if (activeSubscription(subscriptions, entry)) subscriptionSpending += cents(amount);
+            }
+            const cycle = entries.filter(entry => entry.category === 'Spent' && entryInCardCycle(entry, selected));
+            capitalOne += sum(cycle.filter(entry => entry.source === 'CapitalOne'), entry => entry.amount);
+            chase += sum(cycle.filter(entry => entry.source === 'Chase'), entry => entry.amount);
+            debit += sum(rows.filter(entry => entry.source === 'Debit'), entry => entry.amount);
+          }
+          const completeBudget = months.length > 0 && knownMonths === months.length;
+          return {available: completeBudget ? available : null, spending, subscriptionSpending,
+            remaining: completeBudget ? available - spending : null,
+            gasBudget: gasKnownMonths === months.length ? gasBudget : null, gasSpent,
+            gasRemaining, capitalOne, chase, debit,
+            budgetLabel: period === 'all' ? 'Prior-month actual Income Input across recorded months' : 'Budget from ' + monthLabel(previousMonthKey(period)) + ' Income Input'};
+        }
+
+        const occasionDefinitions = [
+          ['Christmas Fund','Holiday','Holiday',8,11,12],
+          ["Mother's Day","Mother's Day","Mother's Day",3,5,5],
+          ["Father's Day","Father's Day","Father's Day",4,6,6],
+          ['Halloween','Halloween','Halloween',8,10,10],
+          ['Dad birthday','Dad birthday budget','Dad birthday',2,2,3],
+          ['Meghan birthday','Meghan birthday budget','Meghan birthday',2,2,3],
+          ['Julia birthday','Julia birthday budget','Julia birthday',5,5,6],
+          ['Mom birthday','Mom birthday budget','Mom birthday',7,7,8],
+          ['Dulce birthday','Dulce bday','Dulce birthday',8,8,9],
+          ['Mellisa birthday','Mellisa bday','Mellisa birthday',10,10,11]
+        ];
+
+        function occasionDetails(month, entries, incomeInputs) {
+          const [year, number] = month.split('-').map(Number);
+          const purchases = entries.filter(entry => entry.date.startsWith(String(year) + '-') && entry.date.slice(0,7) <= month);
+          return occasionDefinitions.map(([name, account, tag, start, end, close]) => {
+            const saved = Object.entries(incomeInputs).reduce((total, [key, rows]) => {
+              const [entryYear, entryMonth] = key.split('-').map(Number);
+              return entryYear === year && entryMonth >= start && entryMonth <= Math.min(end, number)
+                ? total + cents(actualMonthAmount(rows[account])) : total;
+            }, 0);
+            const spent = tagTotal(purchases, tag);
+            // The HYSA reserve is released after the occasion's spending month.
+            const reservePurchases = purchases.filter(entry => entry.date >= year+'-'+String(start).padStart(2,'0')+'-01');
+            const remaining = number >= start && number <= close ? Math.max(0, saved - tagTotal(reservePurchases,tag)) : 0;
+            return {name, saved, spent, remaining};
+          }).filter(fund => fund.saved || fund.spent || fund.remaining);
+        }
+
+        function momDetails(records) {
+          return {
+            resolved: tagTotal(records.filter(entry => entry.resolved), 'Mom'),
+            outstanding: tagTotal(records.filter(entry => !entry.resolved), 'Mom')
+          };
+        }
+
+        function yearlySubscriptionDetails(period, entries, subscriptions, incomeInputs) {
+          const months = period === 'all'
+            ? [...new Set([...Object.keys(incomeInputs), ...entries.map(entry => entry.date.slice(0,7))])].sort()
+            : [period];
+          const totals = new Map();
+          for (const month of months) {
+            const due = subscriptions.filter(subscription => subscription.due_date.slice(5,7) === month.slice(5,7));
+            for (const subscription of subscriptionBreakdown(due, entries, month, 'Yearly')) {
+              totals.set(subscription.name, (totals.get(subscription.name) || 0) + subscription.cents);
+            }
+          }
+          return [...totals].map(([name, amount]) => ({name, amount}));
+        }
+
+        function tradingDetails(month, currentMonth, workspace, trades, entries) {
+          const history = (workspace.adjustment_history || []).slice().sort((a,b) => a.modified_at.localeCompare(b.modified_at));
+          const prior = history.filter(item => localDate(item.modified_at).slice(0,7) <= month).at(-1);
+          const balance = month >= currentMonth ? cents(workspace.hysa_deposit_amount)
+            : prior ? cents(prior.updated_amount) : history.length ? cents(history[0].previous_amount) : null;
+          const relevantEntries = entries.filter(entry => entry.date.slice(0,7) <= month);
+          const expenses = month >= currentMonth ? cents(workspace.day_trading_expenses) : tagTotal(relevantEntries, 'Day Trading');
+          if (!trades || balance === null) return {balance, expenses, taxReserve:null, profit:null, buffer:null};
+          const eligible = trades.filter(entry => ['i','w'].includes(entry.account) && entry.date.slice(0,7) <= month);
+          const ytd = sum(eligible.filter(entry => entry.date.slice(0,4) === month.slice(0,4)), entry => entry.amount);
+          const taxReserve = Math.round(Math.max(0,ytd)*.15);
+          return {balance, expenses, taxReserve, profit:balance-taxReserve-expenses,
+            buffer:sum(eligible, entry => entry.amount)-balance};
+        }
+
+        function hysaDetails(snapshot) {
+          const hysa = snapshot?.values?.hysa;
+          if (!Number.isFinite(hysa?.cash) || !Number.isFinite(hysa?.total_evaluation)) return null;
+          const cash = cents(hysa.cash), adjusted = cents(hysa.total_evaluation);
+          const details = snapshot.hysa_adjustment;
+          const rows = [{name:'HYSA cash',amount:cash}];
+          if (details && cents(details.total_deductions) === cash - adjusted) {
+            rows.push({name:'Credit spent',amount:-cents(details.credit_spent)},
+              {name:'Mom reimbursements',amount:cents(details.mom_reimbursements)},
+              {name:'Spending budget',amount:-cents(details.spending_budget)},
+              {name:'GAS budget',amount:-cents(details.gas_budget)},
+              {name:'Subscription budget',amount:-cents(details.subscription_budget)});
+            for (const [name, value] of Object.entries(details.occasion_funds || {})) {
+              if (value > 0) rows.push({name:name+' reserve',amount:-cents(value)});
+            }
+          } else rows.push({name:'Total deductions',amount:adjusted-cash});
+          rows.push({name:'Adjusted HYSA',amount:adjusted});
+          return {date:snapshot.date, deductions:cash-adjusted, rows};
+        }
+        return {budgetDetails,occasionDetails,momDetails,yearlySubscriptionDetails,tradingDetails,hysaDetails};
+      })();
+      return [expense,subscription,personal,insights];
+    }
+    const [expenseHelpers,subscriptionHelpers,personalHelpers,insightHelpers]=location.protocol==='file:'
+      ? standaloneHelpers()
+      : await Promise.all([import('./expense-tags.js'),import('./subscription-budget.js'),
+          import('./personal-budget.js'),import('./monarch-insights.js')]).catch(()=>standaloneHelpers());
+    const {entryTags,tagAmount,unallocatedAmount}=expenseHelpers;
+    const {subscriptionEntryBudget,subscriptionTotal}=subscriptionHelpers;
+    const {budgetRecordsForPeriod,gasBudgetSpendingAmounts,budgetSpendingValue,actualMonthAmount}=personalHelpers;
+    const {budgetDetails,momDetails,hysaDetails}=insightHelpers;
+
+    const $=id=>document.getElementById(id);
+    const money=value=>Number(value).toLocaleString('en-US',{style:'currency',currency:'USD'});
+    const cash=cents=>money(cents/100);
+    const month='2026-12', period={year:2026,month:11,key:month};
+    const sample=[
+      {id:'wtdc',category:'WTDC',amount:1200,date:'2026-12-01'},
+      {id:'gift',category:'Gift',amount:300,date:'2026-12-06'},
+      {id:'groceries',category:'Spent',description:'Family groceries',date:'2026-12-12',source:'Chase',amount:90,tag_allocations:{Mom:60},resolved:false},
+      {id:'pharmacy',category:'Spent',description:'Pharmacy',date:'2026-12-15',source:'CapitalOne',amount:50,tag_allocations:{Mom:40},resolved:false},
+      {id:'dinner',category:'Spent',description:'Family dinner',date:'2026-12-18',source:'Chase',amount:35,tag_allocations:{Mom:25},resolved:true},
+      {id:'personal',category:'Spent',description:'Personal purchase',date:'2026-12-18',source:'Debit',amount:30},
+      {id:'subscription',category:'Spent',description:'ChatGPT subscription',date:'2026-12-20',source:'Chase',amount:20,budget_amount:10},
+      {id:'trading',category:'Spent',description:'Trading service',date:'2026-12-21',source:'Debit',amount:15,tag_allocations:{'Day Trading':15}},
+      {id:'gas',category:'Spent',description:'Gas station',date:'2026-12-22',source:'Debit',amount:40,tag_allocations:{Gas:40}}
+    ];
+    const subscriptions=[{description:'ChatGPT',cadence:'Monthly',due_date:'2026-12-20',amount:20}];
+    const inputs={
+      '2026-11':{'Net checking':{actual_first:300},GAS:{actual_first:100}},
+      '2026-12':{'Net Income':{actual_first:1500},GAS:{actual_first:100},'Net checking':{actual_first:200},
+        Subscription:{actual_first:10},'NET HYSA':{actual_first:1040},RothIRA:{actual_first:0},Mom:{actual_first:150}}
+    };
+    let entries=structuredClone(sample),pendingId=null,focusMom=false;
+    const total=(records,fn)=>Math.round(records.reduce((acc,record)=>acc+fn(record),0)*100)/100;
+    const inputAmount=account=>actualMonthAmount(inputs[month][account])||0;
+    const momEntries=()=>entries.filter(entry=>entryTags(entry).includes('Mom'));
+    function element(name,className,text){
+      const node=document.createElement(name);
+      if(className)node.className=className;
+      if(text!==undefined)node.textContent=text;
+      return node;
+    }
+    function svg(name,attributes,text){
+      const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+      for(const [key,value] of Object.entries(attributes))node.setAttribute(key,value);
+      if(text!==undefined)node.textContent=text;
+      return node;
+    }
+
+    function renderSpending(){
+      const list=$('purchases');
+      list.replaceChildren();
+      for(const entry of momEntries()){
+        const card=element('article','purchase'+(entry.resolved?' is-resolved':''));
+        const header=element('div','purchase-top');
+        header.append(element('strong','',entry.description),element('span','purchase-amount','−'+money(entry.amount)));
+        const meta=element('p','purchase-meta',entry.source+' · '+entry.date);
+        const tag=element('span','mom-tag'+(entry.resolved?' is-resolved':''),'Mom '+money(tagAmount(entry,'Mom')));
+        if(entry.resolved)tag.append(element('span','resolved-label','· Resolved'));
+        else{
+          const button=element('button','mom-resolve','×');
+          button.type='button';button.dataset.id=entry.id;
+          button.setAttribute('aria-label','Resolve Mom entry for '+entry.description);
+          button.title='Resolve Mom entry';
+          tag.append(button);
+        }
+        card.append(header,meta,tag,element('p','personal','Your spending: '+money(unallocatedAmount(entry))));
+        list.append(card);
+      }
+      $('spendingMom').textContent=money(total(momEntries(),entry=>tagAmount(entry,'Mom')));
+      $('personalSpent').textContent=money(total(entries.filter(entry=>entry.category==='Spent'),
+        entry=>subscriptionEntryBudget(entry,subscriptions)??unallocatedAmount(entry)));
+    }
+
+    function renderMonarch(){
+      const mom=momDetails(entries);
+      const momTotal=(mom.resolved+mom.outstanding)/100;
+      const sourceNodes=[
+        {name:'WTDC',amount:total(entries.filter(entry=>entry.category==='WTDC'),entry=>entry.amount),color:'#239c81'},
+        {name:'Gift',amount:total(entries.filter(entry=>entry.category==='Gift'),entry=>entry.amount),color:'#239c81'},
+        {name:'Day Trading',amount:150,color:'#239c81'}
+      ];
+      const destinationNodes=[
+        {name:'GAS',amount:inputAmount('GAS'),color:'#719dc9'},
+        {name:'Net checking',amount:inputAmount('Net checking'),color:'#d3a456'},
+        {name:'ChatGPT',amount:subscriptionTotal(subscriptions,entries,month),color:'#a68fc8'},
+        {name:'NET HYSA · Savings',amount:inputAmount('NET HYSA'),color:'#239c81'},
+        {name:'RothIRA',amount:inputAmount('RothIRA'),color:'#239c81'},
+        {name:'Mom',amount:inputAmount('Mom'),color:'#a47ab8',mom:true},
+        {name:'Day Trading expenses',amount:total(entries,entry=>tagAmount(entry,'Day Trading')),color:'#d88a65'}
+      ];
+      const sourceTotal=total(sourceNodes,node=>node.amount);
+      const destinationTotal=total(destinationNodes,node=>node.amount);
+      const allocationTotal=destinationTotal-destinationNodes.at(-1).amount;
+      const chart=$('flow');chart.replaceChildren();
+      const height=205,scale=height/Math.max(sourceTotal,destinationTotal,1);
+      const centerX=380,centerY=113,barWidth=12,sourceX=145,destinationX=550;
+      function heading(x,align,title,amount){
+        chart.append(svg('text',{x,y:19,'text-anchor':align,class:'head'},title),svg('text',{x,y:43,'text-anchor':align,class:'headline'},money(amount)));
+      }
+      heading(sourceX-9,'end','Income',sourceTotal);
+      heading(centerX+barWidth/2,'middle','Net Income',inputAmount('Net Income'));
+      heading(destinationX+barWidth+9,'start','Total',allocationTotal);
+      const defs=svg('defs',{}),ribbons=svg('g',{}),labels=svg('g',{});
+      chart.append(defs,ribbons,labels);
+      function draw(nodes,x,isSource){
+        const gap=10,slot=node=>Math.max(node.amount*scale,25);
+        const span=nodes.reduce((sum,node)=>sum+slot(node)+gap,0)-gap;
+        let rowTop=62+(292-span)/2,offset=centerY;
+        nodes.forEach((node,index)=>{
+          const size=node.amount*scale,y=rowTop+(slot(node)-size)/2;
+          const sx=isSource?x+barWidth:centerX+barWidth,ex=isSource?centerX:x;
+          const sy=isSource?y:offset,ey=isSource?offset:y,mid=(sx+ex)/2;
+          const key=(isSource?'source':'destination')+'-'+index;
+          const gradient=svg('linearGradient',{id:key,x1:'0%',x2:'100%'});
+          gradient.append(svg('stop',{offset:'0%','stop-color':isSource?node.color:'#9eb5c8'}),svg('stop',{offset:'100%','stop-color':isSource?'#9eb5c8':node.color}));
+          defs.append(gradient);
+          const dim=focusMom&&!node.mom?' dimmed':'';
+          if(size>0){
+            const path=svg('path',{d:`M ${sx} ${sy} C ${mid} ${sy} ${mid} ${ey} ${ex} ${ey} L ${ex} ${ey+size} C ${mid} ${ey+size} ${mid} ${sy+size} ${sx} ${sy+size} Z`,
+              fill:'url(#'+key+')',class:'flow mark'+dim+(focusMom&&node.mom?' mom-highlight':''),'data-key':key});
+            path.append(svg('title',{},node.name+' '+money(node.amount)));ribbons.append(path);
+          }
+          const group=svg('g',{class:'mark'+dim,'data-key':key,tabindex:0,'aria-label':(isSource?'Income: ':'Allocation: ')+node.name+' '+money(node.amount)});
+          const labelX=isSource?x-9:x+barWidth+9,anchor=isSource?'end':'start';
+          const labelY=rowTop+slot(node)/2;
+          group.append(svg('rect',{x:isSource?3:x+barWidth+3,y:rowTop-3,width:isSource?x-5:225,height:slot(node)+7,rx:6,fill:'transparent',class:'outline'}));
+          if(size>0)group.append(svg('rect',{x,y,width:barWidth,height:size,rx:3,fill:node.color}));
+          group.append(svg('text',{x:labelX,y:labelY-2,'text-anchor':anchor,class:'label'},node.name),
+            svg('text',{x:labelX,y:labelY+12,'text-anchor':anchor,class:'value'},money(node.amount)));
+          labels.append(group);
+          rowTop+=slot(node)+gap;offset+=size;
+        });
+      }
+      draw(sourceNodes,sourceX,true);draw(destinationNodes,destinationX,false);
+      labels.append(svg('rect',{x:centerX,y:centerY,width:barWidth,height,rx:4,fill:'#315d83'}));
+      $('momTotal').textContent=money(momTotal);
+      $('reimbursementPanel').classList.toggle('is-focused',focusMom);
+      $('resolvedAmount').textContent=cash(mom.resolved);
+      $('outstandingAmount').textContent=cash(mom.outstanding);
+      $('resolvedBar').style.width=(momTotal?mom.resolved/(momTotal*100)*100:0)+'%';
+      $('outstandingBar').style.width=(momTotal?mom.outstanding/(momTotal*100)*100:0)+'%';
+      $('reimbursementTrack').setAttribute('aria-label',cash(mom.resolved)+' resolved, '+cash(mom.outstanding)+' outstanding');
+    }
+
+    function renderPersonalFinances(){
+      const budget=budgetDetails(month,entries,subscriptions,inputs);
+      const records=budgetRecordsForPeriod(period,entries).sort((a,b)=>a.date.localeCompare(b.date));
+      const gasBudget=actualMonthAmount(inputs['2026-11'].GAS);
+      const gasAmounts=gasBudgetSpendingAmounts(records,gasBudget);
+      const table=$('itemizedRows');table.replaceChildren();
+      for(const entry of records){
+        const row=element('tr'),name=element('th','',entry.description);
+        name.scope='row';
+        name.append(element('div','purchase-meta',entry.source+' · '+entry.date));
+        const isMom=entryTags(entry).includes('Mom');
+        const tag=element('td',isMom&&entry.resolved?'table-resolved':'',isMom?money(tagAmount(entry,'Mom'))+' · '+(entry.resolved?'Resolved':'Outstanding'):'—');
+        const amount=budgetSpendingValue(entry,gasAmounts,period,subscriptions);
+        row.append(name,tag,element('td','right',money(entry.amount)),element('td','right',amount===null?'—':money(amount)));
+        table.append(row);
+      }
+      $('itemizedTotal').textContent=cash(budget.spending);
+      $('previousBudget').textContent=cash(budget.available);
+      $('budgetSpending').textContent=cash(budget.spending);
+      $('budgetRemaining').textContent=cash(budget.remaining);
+
+      const credit=(budget.capitalOne+budget.chase)/100;
+      const mom=total(momEntries(),entry=>tagAmount(entry,'Mom'));
+      const adjustment={credit_spent:credit,mom_reimbursements:mom,spending_budget:inputAmount('Net checking'),
+        gas_budget:inputAmount('GAS'),subscription_budget:subscriptionTotal(subscriptions,entries,month),occasion_funds:{}};
+      adjustment.total_deductions=Math.round((credit-mom+adjustment.spending_budget+adjustment.gas_budget+adjustment.subscription_budget)*100)/100;
+      const bankCash=5000;
+      const snapshot={date:'2026-12-22',values:{hysa:{cash:bankCash,total_evaluation:bankCash-adjustment.total_deductions}},hysa_adjustment:adjustment};
+      const hysa=hysaDetails(snapshot),list=$('hysaRows');list.replaceChildren();
+      for(const item of hysa.rows){
+        const row=element('div',item.name==='Adjusted HYSA'?'adjusted':'');
+        row.append(element('dt','',item.name),element('dd','',cash(item.amount)));
+        list.append(row);
+      }
+    }
+
+    function render(){renderSpending();renderMonarch();renderPersonalFinances()}
+
+    $('purchases').addEventListener('click',event=>{
+      const button=event.target.closest('.mom-resolve');
+      if(!button)return;
+      const entry=entries.find(item=>item.id===button.dataset.id&&!item.resolved);
+      if(!entry)return;
+      pendingId=entry.id;
+      $('confirmText').textContent='Mark '+money(tagAmount(entry,'Mom'))+' for '+entry.description+' as reimbursed.';
+      $('confirmDialog').returnValue='';
+      $('confirmDialog').showModal();
+    });
+    $('confirmDialog').addEventListener('close',()=>{
+      const entry=entries.find(item=>item.id===pendingId);
+      pendingId=null;
+      if($('confirmDialog').returnValue!=='resolve'||!entry)return;
+      entries=entries.map(item=>item.id===entry.id?{...item,resolved:true}:item);
+      render();
+      $('actionStatus').textContent=money(tagAmount(entry,'Mom'))+' marked resolved. All three demo views have refreshed.';
+    });
+    $('focusMom').addEventListener('click',()=>{
+      focusMom=!focusMom;
+      $('focusMom').setAttribute('aria-pressed',String(focusMom));
+      renderMonarch();
+    });
+    $('reset').addEventListener('click',()=>{
+      entries=structuredClone(sample);focusMom=false;pendingId=null;
+      $('focusMom').setAttribute('aria-pressed','false');
+      render();$('actionStatus').textContent='Sample data reset. Choose a Mom tag to resolve.';
+    });
+    render();
+  </script>
+</body>
+</html>

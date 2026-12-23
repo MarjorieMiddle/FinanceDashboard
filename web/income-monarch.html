@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Monarch · Income Tracker</title>
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b40;background:#f5f7fa}
+    *{box-sizing:border-box}
+    body{margin:0}
+    .shell{max-width:1120px;margin:auto;padding:20px}
+    h1{margin:0;font-size:28px}
+    h2{margin:0;font-size:20px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .workspace-tabs{display:flex;gap:4px;margin-bottom:18px;padding:5px;background:#e8edf2;border-radius:11px;width:max-content;max-width:100%;overflow:auto}
+    .workspace-tabs a{white-space:nowrap;text-decoration:none;color:#536e86;font-size:13px;font-weight:700;padding:9px 13px;border-radius:7px}
+    .workspace-tabs a[aria-current=page]{background:#fff;color:#1e5a94;box-shadow:0 1px 3px rgba(23,43,64,.16)}
+    body{background:radial-gradient(ellipse at 75% 0%,#e9f2f7 0%,transparent 32rem),#f5f7fa}
+    .monarch-panel{position:relative;isolation:isolate;background:linear-gradient(150deg,#fff 0%,#fbfdff 65%,#f6fafc 100%);border:1px solid #dbe5ed;border-radius:28px;padding:clamp(16px,2.8vw,32px);box-shadow:0 16px 50px rgba(31,56,78,.09)}
+    .monarch-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid #e4ebf1}
+    .monarch-heading h2{font-size:clamp(28px,4vw,40px);font-weight:780;letter-spacing:-.055em;line-height:1.06}
+    .period-controls{display:flex;align-items:center;gap:6px}
+    .month-picker{display:flex;align-items:center}
+    .month-picker select{min-width:178px;min-height:42px;font-family:inherit;font-size:14px;font-weight:650;color:#172b40;border:1px solid #d6e0e9;border-radius:12px;padding:9px 12px;background:#fff}
+    .chart-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;font:inherit;font-size:13px;font-weight:700;border:1px solid #d6e0e9;border-radius:12px;padding:8px 12px;background:#fff;color:#365773;cursor:pointer;transition:background .18s,box-shadow .18s,transform .18s}
+    .chart-button:hover:not(:disabled){background:#eef5fa;box-shadow:0 3px 12px #183d5b10}
+    .chart-button:active:not(:disabled){transform:scale(.96)}
+    .chart-button:disabled{opacity:.35;cursor:default}
+    .period-arrow{width:42px;padding:0;font-size:22px;line-height:1}
+    .chart-toolbar{position:sticky;top:57px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 4px;margin:4px -4px 0;border-radius:15px;background:rgba(255,255,255,.91);backdrop-filter:blur(18px)}
+    .chart-segments{display:inline-flex;gap:3px;padding:4px;border:1px solid #dfe8ef;border-radius:14px;background:#eef3f7;max-width:100%}
+    .chart-segments button{border:0;background:transparent;box-shadow:none;border-radius:10px;color:#526d84;font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:7px 13px;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+    .chart-segments button[aria-pressed="true"]{background:#fff;color:#163f62;box-shadow:0 2px 7px #172b4019}
+    .chart-segments button:hover{color:#163f62}
+    .chart-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:#63778c}
+    .chart-legend span{display:inline-flex;align-items:center;gap:6px}
+    .legend-dot{width:9px;height:9px;border-radius:50%;background:#239c81}
+    .legend-dot.allocation{background:#779ac9}
+    .legend-dot.spending{background:#d88a65}
+    .legend-dot.negative{background:#c34350}
+    .chart-scroll{overflow-x:auto;overscroll-behavior-x:contain;margin-top:10px;border-radius:16px;scrollbar-color:#a9bfd0 #edf3f7}
+    #cashFlowChart{display:block;width:100%;min-width:1030px;height:auto}
+    .chart-scroll.fit-width #cashFlowChart{min-width:0}
+    .chart-scroll.details-only #cashFlowChart{min-width:0}
+    #fitChart{display:none}
+    #fitChart[hidden]{display:none}
+    .chart-hint{display:none;margin:8px 0 0;font-size:12px;color:#63778c}
+    #cashFlowChart[hidden]{display:none}
+    #cashFlowChart text{font-family:inherit;fill:#172b40}
+    #cashFlowChart .column-title{font-size:13px;font-weight:740;fill:#63778c;letter-spacing:.01em}
+    #cashFlowChart .column-amount{font-size:25px;font-weight:760;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+    #cashFlowChart .node-label{font-size:14px;font-weight:700}
+    #cashFlowChart .node-amount{font-size:13px;fill:#63778c;font-variant-numeric:tabular-nums}
+    #cashFlowChart .node-detail{font-size:12px;fill:#63778c}
+    #cashFlowChart .detail-heading{font-size:17px;font-weight:750;letter-spacing:-.025em}
+    #cashFlowChart .detail-section-heading{font-size:23px;font-weight:760;letter-spacing:-.04em}
+    #cashFlowChart .detail-label{font-size:12px;font-weight:650}
+    #cashFlowChart .detail-subtitle{font-size:12px;fill:#63778c}
+    #cashFlowChart .flow{fill-opacity:.48;transition:fill-opacity .23s,opacity .23s}
+    #cashFlowChart [data-chart-mark]{cursor:pointer;transition:opacity .23s}
+    #cashFlowChart .chart-node:focus-visible .node-hit,#cashFlowChart .detail-row:focus-visible .node-hit{stroke:#2c729f;stroke-width:1.5;fill:#eaf4fb;fill-opacity:.5}
+    #cashFlowChart .chart-node.is-active .node-hit,#cashFlowChart .detail-row.is-active .node-hit{fill:#eaf4fb;fill-opacity:.7}
+    #cashFlowChart .is-active.flow{fill-opacity:.92;filter:drop-shadow(0 2px 3px #194d7222)}
+    #cashFlowChart .is-dimmed{opacity:.24}
+    #cashFlowChart .detail-bar{transition:filter .2s}
+    #cashFlowChart .detail-row.is-active .detail-bar{filter:drop-shadow(0 2px 3px #194d7233)}
+    #cashFlowChart .detail-card.is-revealed .detail-bar{transform-box:fill-box;transform-origin:left center;animation:bar-reveal .68s cubic-bezier(.18,.8,.25,1) both}
+    #cashFlowChart>g{animation:chart-reveal .52s cubic-bezier(.2,.75,.25,1) both}
+    @keyframes chart-reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes bar-reveal{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    .chart-popover{position:fixed;z-index:30;width:max-content;max-width:min(290px,calc(100vw - 24px));padding:15px 17px;border:1px solid #d6e4eb;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 12px 36px #1c36552b;backdrop-filter:blur(18px);pointer-events:none;transition:opacity .15s}
+    .chart-popover[hidden]{display:none}
+    .chart-popover__heading{font-size:13px;font-weight:750}
+    .chart-popover__value{font-size:25px;font-weight:780;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:3px 0 5px}
+    .chart-popover__context,.chart-popover__details{font-size:12px;line-height:1.55;color:#597189}
+    .chart-popover__details:not(:empty){border-top:1px solid #e6edf2;padding-top:7px;margin-top:6px}
+    .muted{font-size:13px}
+    .empty{color:#63778c;text-align:center;padding:60px 10px}
+    @media(max-width:1100px){#fitChart{display:inline-flex}.chart-hint{display:block}.chart-scroll.details-only~.chart-hint,.chart-scroll.fit-width~.chart-hint{display:none}}
+    @media(max-width:600px){.monarch-panel{border-radius:20px;padding:16px 12px}.monarch-heading{align-items:flex-start;gap:15px;padding-bottom:16px}.period-controls{width:100%}.month-picker{flex:1}.month-picker select{flex:1;width:100%;min-width:0}.chart-toolbar{gap:10px}.chart-segments{width:100%}.chart-segments button{flex:1 1 0;min-width:0;padding:7px 6px;white-space:normal;line-height:1.3;font-size:12px}.chart-legend{gap:10px}.chart-scroll{margin-top:6px}}
+    @media(prefers-reduced-motion:reduce){#cashFlowChart>g,#cashFlowChart .detail-card.is-revealed .detail-bar{animation:none}#cashFlowChart [data-chart-mark],#cashFlowChart .flow,.chart-button,.chart-segments button,.chart-popover{transition:none}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="workspace-tabs" aria-label="Dashboard">
+      <a href="index.html">Trading dashboard</a>
+      <a href="income-tracker.html" aria-current="page">Income tracker</a>
+      <a href="personal-finances.html">Personal finances</a>
+    </nav>
+    <header id="overview" class="top"><div><h1>Income Tracker</h1></div></header>
+    <nav id="top" class="app-nav" aria-label="Income tracker navigation">
+      <a href="income-tracker.html#top">Home</a>
+      <a href="income-history.html#top">History</a>
+      <a href="income-spending.html#top">Spending</a>
+      <a href="income-monarch.html#top" aria-current="page">Monarch</a>
+    </nav>
+    <section class="monarch-panel" aria-labelledby="monarch-heading">
+      <header class="monarch-heading">
+        <h2 id="monarch-heading">Cash flow</h2>
+        <div class="period-controls">
+          <button id="previousPeriod" class="chart-button period-arrow" type="button" aria-label="Previous month" disabled>‹</button>
+          <label class="month-picker"><select id="month" aria-label="Period" disabled></select></label>
+          <button id="nextPeriod" class="chart-button period-arrow" type="button" aria-label="Next month" disabled>›</button>
+        </div>
+      </header>
+      <div class="chart-toolbar">
+        <div id="chartModes" class="chart-segments" role="group" aria-label="Chart view">
+          <button type="button" data-mode="all" aria-pressed="true">Overview</button>
+          <button type="button" data-mode="flow" aria-pressed="false">Cash flow</button>
+          <button type="button" data-mode="details" aria-pressed="false">Spending &amp; balances</button>
+        </div>
+        <div class="chart-legend" aria-label="Chart legend">
+          <span><i class="legend-dot"></i>Income &amp; savings</span>
+          <span><i class="legend-dot allocation"></i>Allocations</span>
+          <span><i class="legend-dot spending"></i>Spending</span>
+          <span><i class="legend-dot negative"></i>Negative balance</span>
+        </div>
+        <button id="fitChart" class="chart-button" type="button" aria-pressed="false">Fit chart</button>
+      </div>
+      <p id="status" class="muted" role="status">Loading Income Tracker…</p>
+      <div id="chartScroll" class="chart-scroll">
+        <svg id="cashFlowChart" hidden role="group" aria-label="Monthly income and spending cash flow"></svg>
+      </div>
+      <p class="chart-hint">Swipe sideways to explore the full chart.</p>
+      <p id="empty" class="empty" hidden>No income or spending in this period.</p>
+      <div id="chartPopover" class="chart-popover" role="tooltip" hidden>
+        <div id="popoverHeading" class="chart-popover__heading"></div>
+        <div id="popoverValue" class="chart-popover__value"></div>
+        <div id="popoverContext" class="chart-popover__context"></div>
+        <div id="popoverDetails" class="chart-popover__details"></div>
+      </div>
+    </section>
+  </main>
+  <script>if('scrollRestoration' in history) history.scrollRestoration='manual';</script>
+  <script type="module">
+    import {subscriptionBreakdown} from './subscription-budget.js';
+    import {getVault} from './offline-vault.js?v=20261220d';
+    import {tagAmount} from './expense-tags.js';
+    import {budgetDetails,momDetails,occasionDetails,yearlySubscriptionDetails,tradingDetails,hysaDetails} from './monarch-insights.js';
+    const vault=await getVault();
+    const $=id=>document.getElementById(id);
+    const money=cents=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+    const now=new Date();
+    const currentMonth=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,7);
+    let entries=[],subscriptions=[],workspace,incomeInputs={},offlineSnapshot=false,inputsUnavailable=false;
+    let trades=null,latestNetWorth=null,selectedNetWorth=null,netWorthPeriod='',snapshotRequest=0;
+    let occasionAdjustments=[],occasionAdjustmentsUnavailable=false;
+    let chartMode='all',activeMark=null,pinnedMark=null,markSequence=0;
+    let detailObserver=null;
+    const marks=new Map();
+    const localMonth=date=>{
+      const value=new Date(date);
+      return Number.isNaN(value.getTime())?'':new Date(value.getTime()-value.getTimezoneOffset()*60000).toISOString().slice(0,7);
+    };
+    const cents=amount=>Math.round(Number(amount||0)*100);
+
+    const incomeColor='#239c81';
+    const colors=['#719dc9','#d3a456','#a68fc8','#6099c8','#d98ba8','#79aca7','#a8ac79'];
+    const sum=nodes=>nodes.reduce((total,node)=>total+node.amount,0);
+
+    function tradingIncome(period){
+      if(period==='all')return cents(workspace.hysa_deposit_amount);
+      return (workspace.adjustment_history||[])
+        .filter(item=>localMonth(item.modified_at)===period&&Number(item.difference)>0)
+        .reduce((total,item)=>total+cents(item.difference),0);
+    }
+
+    const grossHysaAccounts=['GAS','Net checking','Subscription','NET HYSA'];
+    const otherAccounts=['RothIRA','Mom','Holiday',"Mother's Day","Father's Day",'Halloween',
+      'Mellisa bday','Dulce bday','Mom birthday budget','Dad birthday budget','Meghan birthday budget','Julia birthday budget'];
+
+    function actualRows(period){
+      const snapshotMonths=period==='all'
+        ? [...new Set([...Object.keys(incomeInputs),...entries.map(entry=>entry.date.slice(0,7))])]
+        : [period];
+      const amounts=new Map();
+      const subscriptionAmounts=new Map();
+      for(const month of snapshotMonths){
+        const rows=incomeInputs[month];
+        for(const [account,row] of Object.entries(rows||{})){
+          if(['Gross HYSA','Net Income','Subscription'].includes(account))continue;
+          const actuals=[row.actual_first,row.actual_second].filter(Number.isFinite);
+          if(actuals.length)amounts.set(account,(amounts.get(account)||0)+actuals.reduce((total,amount)=>total+cents(amount),0));
+        }
+        // Personal Finances calculates these two actual rows from the current
+        // Income Tracker data, including when a saved input snapshot exists.
+        const netIncome=entries.filter(entry=>entry.date.slice(0,7)===month&&entry.category!=='Spent'&&entry.category!=='GasBonus')
+          .reduce((total,entry)=>total+cents(entry.amount),0);
+        amounts.set('Net Income',(amounts.get('Net Income')||0)+netIncome);
+        const monthlySubscriptions=subscriptionBreakdown(subscriptions,entries,month);
+        for(const subscription of monthlySubscriptions){
+          subscriptionAmounts.set(subscription.name,(subscriptionAmounts.get(subscription.name)||0)+subscription.cents);
+        }
+        amounts.set('Subscription',(amounts.get('Subscription')||0)+monthlySubscriptions.reduce((total,subscription)=>total+subscription.cents,0));
+      }
+      return {amounts,subscriptionAmounts};
+    }
+
+    function cashFlow(records,tradingAmount,actuals,subscriptionAmounts){
+      const income=new Map();
+      for(const entry of records){
+        const amount=cents(entry.amount);
+        if(amount<=0||entry.category==='GasBonus'||entry.category==='Spent')continue;
+        const name=entry.category==='Trading Payout'?'Day Trading Payout':entry.category;
+        income.set(name,(income.get(name)||0)+amount);
+      }
+      const recordedIncome=[...income.values()].reduce((total,amount)=>total+amount,0);
+      const netIncome=actuals.get('Net Income');
+      const incomeMismatch=netIncome!==undefined&&netIncome!==recordedIncome;
+      // Use the snapshot total whenever the tracker has changed since it was saved.
+      if(incomeMismatch){
+        income.clear();
+        if(netIncome>0)income.set('Net Income',netIncome);
+      }
+      if(tradingAmount>0)income.set('Day Trading',tradingAmount);
+      const sources=[...income].map(([name,amount])=>({name,amount,color:incomeColor})).sort((a,b)=>b.amount-a.amount);
+      const totalIncome=sum(sources);
+      const destinations=[];
+      const grossHysa=grossHysaAccounts.reduce((total,account)=>total+(actuals.get(account)||0),0);
+      const allocationTotal=[...grossHysaAccounts,...otherAccounts].reduce((total,account)=>total+(actuals.get(account)||0),0);
+      function addAllocation(account,index){
+        if(!actuals.has(account))return;
+        const value=actuals.get(account);
+        if(account==='Subscription'&&subscriptionAmounts.size){
+          destinations.push({name:'Subscription',amount:0,subtotal:value});
+          for(const [name,amount] of subscriptionAmounts){
+            destinations.push({name,amount,color:colors[index%colors.length]});
+          }
+          return;
+        }
+        const node={name:account==='NET HYSA'?'NET HYSA · Savings':account,
+          amount:Math.abs(value),value,color:value<0?'#c34350':account==='NET HYSA'||account==='RothIRA'?incomeColor:colors[index%colors.length]};
+        (value<0?sources:destinations).push(node);
+      }
+      if(grossHysaAccounts.some(account=>actuals.has(account))){
+        destinations.push({name:'Gross HYSA',amount:0,subtotal:grossHysa});
+        grossHysaAccounts.forEach(addAllocation);
+      }
+      otherAccounts.forEach((account,index)=>addAllocation(account,index+grossHysaAccounts.length));
+      const tradingExpenses=records.filter(entry=>entry.category==='Spent')
+        .reduce((total,entry)=>total+cents(tagAmount(entry,'Day Trading')),0);
+      if(tradingExpenses>0)destinations.push({name:'Day Trading expenses',amount:tradingExpenses,color:colors[0]});
+      return {sources,destinations,totalIncome,netIncome,grossHysa,allocationTotal,tradingExpenses,incomeMismatch,
+        total:Math.max(sum(sources),sum(destinations))};
+    }
+
+    function svgElement(tag,attributes,text){
+      const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [name,value] of Object.entries(attributes))element.setAttribute(name,value);
+      if(text!==undefined)element.textContent=text;
+      return element;
+    }
+
+    function registerMark(data){
+      const key='mark-'+(++markSequence);
+      marks.set(key,data);
+      return key;
+    }
+
+    function clearHighlight(){
+      if(!activeMark&&!pinnedMark&&$('chartPopover').hidden)return;
+      activeMark=null;
+      pinnedMark=null;
+      $('chartPopover').hidden=true;
+      for(const element of $('cashFlowChart').querySelectorAll('[data-chart-mark]')){
+        element.classList.remove('is-active','is-dimmed');
+      }
+    }
+
+    function showMark(key,element,event){
+      const data=marks.get(key);
+      if(!data)return;
+      activeMark=key;
+      for(const mark of $('cashFlowChart').querySelectorAll('[data-chart-mark]')){
+        const same=mark.getAttribute('data-chart-mark')===key;
+        const peer=marks.get(mark.getAttribute('data-chart-mark'))?.group===data.group;
+        mark.classList.toggle('is-active',same);
+        mark.classList.toggle('is-dimmed',peer&&!same);
+      }
+      $('popoverHeading').textContent=data.name;
+      $('popoverValue').textContent=detailMoney(data.amount);
+      $('popoverContext').textContent=data.context;
+      const details=[...(data.details||[])];
+      if(pinnedMark===key)details.push('Tap again or press Esc to clear.');
+      $('popoverDetails').replaceChildren(...details.map(detail=>{
+        const line=document.createElement('div');
+        line.textContent=detail;
+        return line;
+      }));
+      const tooltip=$('chartPopover');
+      tooltip.hidden=false;
+      const rect=element.getBoundingClientRect();
+      const x=event?.clientX??(rect.left+rect.width/2);
+      const y=event?.clientY??(rect.top+rect.height/2);
+      const left=Math.max(12,Math.min(x+14,window.innerWidth-tooltip.offsetWidth-12));
+      const top=Math.max(12,Math.min(y+16,window.innerHeight-tooltip.offsetHeight-12));
+      tooltip.style.left=left+'px';
+      tooltip.style.top=top+'px';
+    }
+
+    function markElement(target){
+      return target instanceof Element?target.closest('[data-chart-mark]'):null;
+    }
+
+    function setupChartInteraction(){
+      const chart=$('cashFlowChart');
+      chart.addEventListener('pointerover',event=>{
+        if(pinnedMark||event.pointerType==='touch')return;
+        const element=markElement(event.target);
+        if(element&&element.getAttribute('data-chart-mark')!==activeMark){
+          showMark(element.getAttribute('data-chart-mark'),element,event);
+        }
+      });
+      chart.addEventListener('pointerout',event=>{
+        if(pinnedMark)return;
+        const from=markElement(event.target),to=markElement(event.relatedTarget);
+        if(from&&from.getAttribute('data-chart-mark')!==to?.getAttribute('data-chart-mark'))clearHighlight();
+      });
+      chart.addEventListener('focusin',event=>{
+        const element=markElement(event.target);
+        if(element&&!pinnedMark)showMark(element.getAttribute('data-chart-mark'),element);
+      });
+      chart.addEventListener('focusout',event=>{
+        if(!pinnedMark&&!markElement(event.relatedTarget))clearHighlight();
+      });
+      function toggleMark(element,event){
+        if(!element)return;
+        const key=element.getAttribute('data-chart-mark');
+        if(pinnedMark===key){clearHighlight();return;}
+        pinnedMark=key;
+        showMark(key,element,event);
+      }
+      chart.addEventListener('click',event=>toggleMark(markElement(event.target),event));
+      chart.addEventListener('keydown',event=>{
+        if(event.key==='Escape'){clearHighlight();return;}
+        if(event.key==='Enter'||event.key===' '){
+          const element=markElement(event.target);
+          if(element){event.preventDefault();toggleMark(element);}
+        }
+      });
+      document.addEventListener('pointerdown',event=>{
+        if(pinnedMark&&!markElement(event.target))clearHighlight();
+      });
+      document.addEventListener('keydown',event=>{if(event.key==='Escape')clearHighlight();});
+      window.addEventListener('scroll',()=>clearHighlight(),{passive:true});
+      $('chartScroll').addEventListener('scroll',()=>clearHighlight(),{passive:true});
+    }
+
+    const detailMoney=amount=>amount===null?'—':money(amount);
+    function detailGroups(period,records){
+      const month=period==='all'?currentMonth:period;
+      const budget=budgetDetails(period,entries,subscriptions,incomeInputs);
+      const mom=momDetails(records);
+      const occasions=occasionDetails(month,entries,incomeInputs,occasionAdjustments);
+      const trading=tradingDetails(month,currentMonth,workspace,trades,entries);
+      const yearly=yearlySubscriptionDetails(period,entries,subscriptions,incomeInputs);
+      const hysa=hysaDetails(selectedNetWorth);
+      const group=(name,subtitle,rows)=>({name,subtitle,rows});
+      const row=(name,amount,color)=>({name,amount,color});
+      const spentColor='#d88a65', balanceColor='#239c81';
+      const groups=[
+        group('Net checking',budget.budgetLabel,[
+          row('Spending budget',budget.available,balanceColor),
+          row('Budget spending',budget.spending,spentColor),
+          row('Subscription portion',budget.subscriptionSpending,spentColor),
+          row('Remaining',budget.remaining,balanceColor)
+        ]),
+        group('GAS',period==='all'?'Recorded months · carryover from latest month':budget.budgetLabel,[
+          row('GAS budget',budget.gasBudget,balanceColor),
+          row('Gas purchases',budget.gasSpent,spentColor),
+          row('Carryover',budget.gasRemaining,balanceColor)
+        ]),
+        group('Mom reimbursements','Reimbursements by purchase date; current resolution status',[
+          row('Total reimbursable',mom.resolved+mom.outstanding,'#a47ab8'),
+          row('Resolved',mom.resolved,balanceColor),
+          row('Outstanding',mom.outstanding,spentColor)
+        ]),
+        group('Card and debit spending','Itemized Table billing cycles and calendar-month debit',[
+          row('CapitalOne',budget.capitalOne,spentColor),
+          row('Chase',budget.chase,spentColor),
+          row('Debit/Cash',budget.debit,spentColor)
+        ]),
+        group('Day Trading','Trading Dashboard balances through '+month,[
+          row('HYSA balance',trading.balance,balanceColor),
+          row('HYSA Tax reserve',trading.taxReserve===null?null:-trading.taxReserve,spentColor),
+          row('Day Trading expenses',-trading.expenses,spentColor),
+          row('Brokerage profit buffer',trading.buffer,balanceColor)
+        ]),
+        group('HYSA',hysa?'Snapshot '+hysa.date+' · Total deductions '+money(hysa.deductions):
+          (netWorthPeriod===period?'No HYSA snapshot available':'Loading selected snapshot…'),
+          hysa?hysa.rows:[row('HYSA cash',null,balanceColor),row('Adjusted HYSA',null,balanceColor)])
+      ];
+      if(yearly.length)groups.push(group('Yearly subscriptions','Due during the selected period',
+        yearly.map(item=>row(item.name,item.amount,spentColor))));
+      for(const fund of occasions){
+        groups.push(group(fund.name,'Occasion funds through '+month,[
+          row('Saved',fund.saved,balanceColor),row('Spent',fund.spent,spentColor),
+          row('Unspent budget',fund.saved-fund.spent,balanceColor),
+          row('Remaining in HYSA',fund.remaining,balanceColor)
+        ]));
+      }
+      return {budget,trading,hysa,occasions,groups};
+    }
+
+    // Detail bars use their own group scale so reserves and real spending never
+    // inflate the Income Input allocation flows above.
+    function drawDetails(chart,groups,width,startY){
+      const compact=width<720,columns=compact?1:2;
+      const padding=compact?8:18,columnGap=20,columnWidth=(width-2*padding-(columns-1)*columnGap)/columns;
+      const section=svgElement('g',{'aria-label':'Spending and balance details'});
+      chart.append(section);
+      if(startY>15)section.append(svgElement('line',{x1:padding,x2:width-padding,y1:startY,y2:startY,stroke:'#dbe5ee'}));
+      section.append(svgElement('text',{x:padding,y:startY+28,class:'detail-section-heading'},'Spending and balances'));
+      let y=startY+47;
+      for(let index=0;index<groups.length;index+=columns){
+        const pair=groups.slice(index,index+columns);
+        const rowHeight=compact?42:34,groupHeight=64+Math.max(...pair.map(group=>group.rows.length))*rowHeight+20;
+        pair.forEach((group,column)=>{
+          const outerX=padding+column*(columnWidth+columnGap);
+          const x=outerX+16,contentWidth=columnWidth-32;
+          const cardHeight=64+group.rows.length*rowHeight+6;
+          const card=svgElement('g',{class:'detail-card'});
+          section.append(card);
+          card.append(svgElement('rect',{x:outerX,y,width:columnWidth,height:cardHeight,rx:18,fill:'#fff',stroke:'#e1e9f0'}));
+          card.append(svgElement('text',{x,y:y+25,class:'detail-heading'},group.name));
+          const subtitle=svgElement('text',{x,y:y+45,class:'detail-subtitle'},group.subtitle);
+          subtitle.append(svgElement('title',{},group.subtitle));
+          if(compact&&group.subtitle.length>43){
+            subtitle.textContent=group.subtitle.slice(0,40)+'…';
+            subtitle.append(svgElement('title',{},group.subtitle));
+          }
+          card.append(subtitle);
+          const maximum=Math.max(1,...group.rows.map(row=>Math.abs(row.amount||0)));
+          const barX=compact?x:x+200,barWidth=compact?contentWidth:contentWidth-300;
+          group.rows.forEach((row,rowIndex)=>{
+            const rowY=y+58+rowIndex*rowHeight;
+            const color=row.amount<0?'#c34350':row.color||incomeColor;
+            const key=registerMark({name:row.name,amount:row.amount,context:group.name+' · '+group.subtitle,
+              group:'details-'+(index+column)});
+            const rowGroup=svgElement('g',{class:'detail-row','data-chart-mark':key,tabindex:0,role:'button',
+              'aria-label':group.name+' '+row.name+' '+detailMoney(row.amount),'aria-describedby':'chartPopover'});
+            card.append(rowGroup);
+            rowGroup.append(svgElement('rect',{x:x-7,y:rowY-3,width:contentWidth+14,height:rowHeight-1,rx:8,fill:'transparent',class:'node-hit'}));
+            rowGroup.append(svgElement('text',{x,y:rowY+13,class:'detail-label'},row.name));
+            const barY=rowY+(compact?23:3);
+            rowGroup.append(svgElement('rect',{x:barX,y:barY,width:barWidth,height:9,rx:4.5,fill:'#edf2f7'}));
+            if(row.amount!==null){
+              rowGroup.append(svgElement('rect',{x:barX,y:barY,width:Math.abs(row.amount)/maximum*barWidth,
+                height:9,rx:4.5,fill:color,class:'detail-bar'}));
+            }
+            rowGroup.append(svgElement('text',{x:x+contentWidth,y:rowY+13,'text-anchor':'end',class:'node-amount'},detailMoney(row.amount)));
+          });
+          detailObserver?.observe(card);
+        });
+        y+=groupHeight;
+      }
+      return y+12;
+    }
+
+    function render(){
+      const chart=$('cashFlowChart');
+      const period=$('month').value;
+      const records=period==='all'?entries:entries.filter(entry=>entry.date.slice(0,7)===period);
+      const {amounts,subscriptionAmounts}=actualRows(period);
+      const flow=cashFlow(records,tradingIncome(period),amounts,subscriptionAmounts);
+      const details=detailGroups(period,records);
+      const annotate=(nodes,name,lines)=>{
+        const node=nodes.find(node=>node.name===name);
+        if(node)node.details=lines;
+      };
+      annotate(flow.destinations,'Net checking',['Budget spending '+money(details.budget.spending),
+        'Remaining '+detailMoney(details.budget.remaining)]);
+      annotate(flow.destinations,'GAS',['Gas purchases '+money(details.budget.gasSpent),
+        'Carryover '+detailMoney(details.budget.gasRemaining)]);
+      annotate(flow.sources,'Day Trading',['Tax reserve '+detailMoney(details.trading.taxReserve)]);
+      if(details.hysa){
+        annotate(flow.destinations,'NET HYSA · Savings',['HYSA snapshot '+details.hysa.date,
+          'Adjusted HYSA '+money(details.hysa.rows.at(-1).amount)]);
+      }
+      const holiday=details.occasions.find(fund=>fund.name==='Christmas Fund');
+      if(holiday)annotate(flow.destinations,'Holiday',['Spent '+money(holiday.spent),
+        'Remaining in HYSA '+money(holiday.remaining)]);
+      const messages=[];
+      if(offlineSnapshot)messages.push('Showing encrypted offline snapshot.');
+      if(inputsUnavailable)messages.push('Personal Finances Income Input data is unavailable.');
+      else if(period==='all'?!Object.keys(incomeInputs).length:!incomeInputs[period])messages.push('No saved Income Input snapshot for this period.');
+      else if(flow.incomeMismatch)messages.push('Net Income uses the saved Income Input amount.');
+      if(occasionAdjustmentsUnavailable)messages.push('Manual occasion spending unavailable.');
+      $('status').textContent=messages.join(' ');
+      $('status').hidden=!messages.length;
+      clearHighlight();
+      marks.clear();
+      markSequence=0;
+      detailObserver?.disconnect();
+      detailObserver='IntersectionObserver' in window?new IntersectionObserver((observations,observer)=>{
+        for(const observation of observations){
+          if(observation.isIntersecting){
+            observation.target.classList.add('is-revealed');
+            observer.unobserve(observation.target);
+          }
+        }
+      },{threshold:.12}):null;
+      chart.replaceChildren();
+      const hasData=flow.sources.length||flow.destinations.length||selectedNetWorth;
+      chart.toggleAttribute('hidden',!hasData);
+      $('empty').hidden=!!hasData;
+      $('chartScroll').classList.toggle('details-only',chartMode==='details');
+      $('fitChart').hidden=chartMode==='details';
+      $('fitChart').disabled=!hasData;
+      if(!hasData)return;
+
+      const width=1130;
+      if(chartMode==='details'){
+        const detailWidth=$('chartScroll').clientWidth<720?Math.max(320,$('chartScroll').clientWidth):width;
+        const chartHeight=drawDetails(chart,details.groups,detailWidth,4);
+        chart.setAttribute('viewBox',`0 0 ${detailWidth} ${chartHeight}`);
+        chart.setAttribute('aria-label','Spending and balance details');
+        return;
+      }
+      const top=83,barWidth=16,sourceX=247,centerX=517,destinationX=815;
+      const scale=flow.total?320/flow.total:0;
+      const gap=12;
+      const slotHeight=node=>Math.max(34+(node.details?.length||0)*15,node.amount*scale);
+      const span=nodes=>Math.max(0,nodes.reduce((height,node)=>height+slotHeight(node)+gap,0)-gap);
+      const bodyHeight=Math.max(370,span(flow.sources),span(flow.destinations));
+      const height=top+bodyHeight+24;
+      const centerY=top+(bodyHeight-320)/2;
+      chart.setAttribute('viewBox',`0 0 ${width} ${height}`);
+      chart.setAttribute('aria-label',`Income ${money(flow.totalIncome)}, Income Input total ${money(flow.allocationTotal)}, Day Trading expenses ${money(flow.tradingExpenses)}`);
+      function columnHeading(x,anchor,title,amount){
+        chart.append(svgElement('text',{x,y:23,'text-anchor':anchor,class:'column-title'},title));
+        chart.append(svgElement('text',{x,y:52,'text-anchor':anchor,class:'column-amount'},detailMoney(amount)));
+      }
+      columnHeading(sourceX-12,'end','Income',flow.totalIncome);
+      columnHeading(centerX+barWidth/2,'middle','Net Income',flow.netIncome??null);
+      columnHeading(destinationX+barWidth+12,'start','Total',flow.allocationTotal);
+
+      const defs=svgElement('defs',{}),paths=svgElement('g',{}),bars=svgElement('g',{});
+      chart.append(defs,paths,bars);
+
+      function drawColumn(nodes,x,isSource){
+        let rowTop=top+(bodyHeight-span(nodes))/2,centerOffset=centerY;
+        const sideTotal=sum(nodes);
+        for(const node of nodes){
+          const size=node.amount*scale,slot=slotHeight(node);
+          if(node.subtotal!==undefined){
+            bars.append(svgElement('text',{x:x+barWidth+12,y:rowTop+12,class:'column-title'},node.name+' · '+money(node.subtotal)));
+            rowTop+=slot+gap;
+            continue;
+          }
+          const y=rowTop+(slot-size)/2;
+          const startX=isSource?x+barWidth:centerX+barWidth;
+          const endX=isSource?centerX:x;
+          const startY=isSource?y:centerOffset;
+          const endY=isSource?centerOffset:y;
+          const mid=(startX+endX)/2;
+          const amount=node.value??node.amount;
+          const share=sideTotal?node.amount/sideTotal*100:0;
+          const key=registerMark({name:node.name,amount,context:share.toLocaleString('en-US',{maximumFractionDigits:1})+'% of '+(isSource?'income-side flows':'allocation-side flows'),
+            details:node.details,group:'flow'});
+          const gradient=svgElement('linearGradient',{id:'gradient-'+key,x1:'0%',x2:'100%',y1:'0%',y2:'0%'});
+          gradient.append(svgElement('stop',{offset:'0%','stop-color':isSource?node.color:'#95b0c7','stop-opacity':isSource?'.95':'.62'}),
+            svgElement('stop',{offset:'100%','stop-color':isSource?'#95b0c7':node.color,'stop-opacity':isSource?'.62':'.95'}));
+          defs.append(gradient);
+          const path=svgElement('path',{
+            d:`M ${startX} ${startY} C ${mid} ${startY},${mid} ${endY},${endX} ${endY} L ${endX} ${endY+size} C ${mid} ${endY+size},${mid} ${startY+size},${startX} ${startY+size} Z`,
+            fill:'url(#gradient-'+key+')',class:'flow','data-chart-mark':key,'aria-hidden':'true'
+          });
+          if(size>0){
+            paths.append(path);
+          }
+          const labelX=isSource?x-12:x+barWidth+12;
+          const anchor=isSource?'end':'start';
+          const labelY=rowTop+slot/2-(node.details?.length||0)*7.5;
+          const nodeGroup=svgElement('g',{class:'chart-node','data-chart-mark':key,tabindex:0,role:'button',
+            'aria-label':node.name+' '+money(amount),'aria-describedby':'chartPopover'});
+          bars.append(nodeGroup);
+          const hitX=isSource?14:x+barWidth+5;
+          const hitWidth=isSource?x-20:width-hitX-12;
+          nodeGroup.append(svgElement('rect',{x:hitX,y:rowTop-3,width:hitWidth,height:slot+6,rx:9,fill:'transparent',class:'node-hit'}));
+          if(size>0)nodeGroup.append(svgElement('rect',{x,y,width:barWidth,height:size,rx:3,fill:node.color}));
+          nodeGroup.append(svgElement('text',{x:labelX,y:labelY-2,'text-anchor':anchor,class:'node-label'},node.name));
+          nodeGroup.append(svgElement('text',{x:labelX,y:labelY+15,'text-anchor':anchor,class:'node-amount'},money(amount)));
+          (node.details||[]).forEach((line,index)=>{
+            nodeGroup.append(svgElement('text',{x:labelX,y:labelY+30+index*15,'text-anchor':anchor,class:'node-detail'},line));
+          });
+          rowTop+=slot+gap;
+          centerOffset+=size;
+        }
+      }
+
+      drawColumn(flow.sources,sourceX,true);
+      drawColumn(flow.destinations,destinationX,false);
+      bars.append(svgElement('rect',{x:centerX,y:centerY,width:barWidth,height:flow.total?320:0,rx:5,fill:'#315d83'}));
+      const chartHeight=chartMode==='flow'?height:drawDetails(chart,details.groups,width,height+12);
+      chart.setAttribute('viewBox',`0 0 ${width} ${chartHeight}`);
+    }
+
+    async function selectNetWorth(){
+      const period=$('month').value;
+      const index=$('month').selectedIndex;
+      $('previousPeriod').disabled=index<1||index>=$('month').options.length-1;
+      $('nextPeriod').disabled=index<=1;
+      const request=++snapshotRequest;
+      selectedNetWorth=null;
+      netWorthPeriod='';
+      const latest=latestNetWorth?.snapshot;
+      if(period==='all'||latest?.date?.slice(0,7)===period){
+        selectedNetWorth=latest||null;
+        netWorthPeriod=period;
+        render();
+        return;
+      }
+      render();
+      try{
+        const {value,offline}=await vault.getJSON('/api/net-worth?month='+encodeURIComponent(period));
+        if(request!==snapshotRequest)return;
+        selectedNetWorth=value.snapshot;
+        offlineSnapshot=offlineSnapshot||offline;
+      }catch(error){
+        if(request!==snapshotRequest)return;
+      }
+      netWorthPeriod=period;
+      render();
+    }
+
+    async function load(){
+      try{
+        const [{value:data,offline},{value:trading,offline:tradingOffline},inputsResult,tradesResult,worthResult,occasionResult]=await Promise.all([
+          vault.getJSON('/api/income-tracker'),vault.getJSON('/api/trading-workspace'),
+          vault.getJSON('/api/income-inputs').catch(()=>null),
+          vault.getJSON('/api/state').catch(()=>null),
+          vault.getJSON('/api/net-worth').catch(()=>null),
+          vault.getJSON('/api/occasion-spending').catch(()=>null)
+        ]);
+        entries=data.entries;
+        subscriptions=data.subscriptions;
+        workspace=trading;
+        incomeInputs=inputsResult?.value.values||{};
+        inputsUnavailable=!inputsResult;
+        trades=tradesResult?.value.entries||null;
+        latestNetWorth=worthResult?.value||null;
+        occasionAdjustments=occasionResult?.value.adjustments||[];
+        occasionAdjustmentsUnavailable=!occasionResult;
+        offlineSnapshot=offline||tradingOffline||inputsResult?.offline||tradesResult?.offline||worthResult?.offline||occasionResult?.offline;
+        const selected=$('month').value||currentMonth;
+        const adjustmentMonths=(workspace.adjustment_history||[]).map(item=>localMonth(item.modified_at)).filter(Boolean);
+        const netWorthMonths=(latestNetWorth?.snapshot_dates||[]).map(date=>date.slice(0,7));
+        const months=[...new Set([currentMonth,...entries.map(entry=>entry.date.slice(0,7)),...adjustmentMonths,...Object.keys(incomeInputs),...netWorthMonths,...occasionAdjustments.map(row=>row.period)])].sort().reverse();
+        $('month').replaceChildren(new Option('All time','all'),...months.map(month=>new Option(
+          new Date(month+'-01T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}),month)));
+        $('month').value=selected==='all'||months.includes(selected)?selected:'all';
+        $('month').disabled=false;
+        await selectNetWorth();
+      }catch(error){
+        $('status').hidden=false;
+        $('status').textContent=error.message||'Unable to load Income Tracker.';
+      }
+    }
+
+    setupChartInteraction();
+    function movePeriod(direction){
+      const month=$('month');
+      const next=month.selectedIndex+direction;
+      if(next<1||next>=month.options.length)return;
+      month.selectedIndex=next;
+      selectNetWorth();
+    }
+    $('previousPeriod').addEventListener('click',()=>movePeriod(1));
+    $('nextPeriod').addEventListener('click',()=>movePeriod(-1));
+    $('month').addEventListener('change',selectNetWorth);
+    $('chartModes').addEventListener('click',event=>{
+      const button=event.target.closest('button[data-mode]');
+      if(!button||button.dataset.mode===chartMode)return;
+      chartMode=button.dataset.mode;
+      for(const choice of $('chartModes').querySelectorAll('button[data-mode]')){
+        choice.setAttribute('aria-pressed',String(choice===button));
+      }
+      $('chartScroll').scrollLeft=0;
+      if(workspace)render();
+    });
+    $('fitChart').addEventListener('click',()=>{
+      const fit=$('chartScroll').classList.toggle('fit-width');
+      $('fitChart').setAttribute('aria-pressed',String(fit));
+      $('fitChart').textContent=fit?'Actual size':'Fit chart';
+      $('chartScroll').scrollLeft=0;
+      clearHighlight();
+    });
+    let resizeTimer;
+    window.addEventListener('resize',()=>{
+      clearHighlight();
+      if(chartMode!=='details'||!workspace)return;
+      clearTimeout(resizeTimer);
+      resizeTimer=setTimeout(render,150);
+    });
+    window.addEventListener('pageshow',event=>{if(event.persisted)load();});
+    window.addEventListener('focus',load);
+    if('BroadcastChannel' in window){
+      const channel=new BroadcastChannel('finance-dashboard');
+      channel.addEventListener('message',event=>{if(event.data==='income-tracker-updated'||event.data==='occasion-spending-updated')load();});
+    }
+    load();
+  </script>
+</body>
+</html>

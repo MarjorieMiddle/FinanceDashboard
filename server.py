@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Local-first SQLite dashboard; writes allowed only from loopback."""
-import argparse, json, os, sqlite3, threading, ipaddress, math, secrets, hashlib, hmac, getpass, time
+import argparse, json, os, sqlite3, threading, ipaddress, math, secrets, hashlib, hmac, getpass, time, re
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from http.cookies import SimpleCookie
@@ -27,6 +27,7 @@ def connect():
         c.execute('ALTER TABLE transactions ADD COLUMN quantity INTEGER NOT NULL DEFAULT 1')
     c.execute('CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY,value TEXT NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS income_inputs (period TEXT NOT NULL, account TEXT NOT NULL, field TEXT NOT NULL, amount REAL NOT NULL, PRIMARY KEY (period,account,field))')
+    c.execute('CREATE TABLE IF NOT EXISTS occasion_spending_adjustments (period TEXT NOT NULL, tag TEXT NOT NULL, amount REAL NOT NULL, PRIMARY KEY (period,tag))')
     c.execute('CREATE TABLE IF NOT EXISTS income_tracker_entries (id TEXT PRIMARY KEY, category TEXT NOT NULL, description TEXT NOT NULL, amount REAL NOT NULL, date TEXT NOT NULL, tag TEXT NOT NULL DEFAULT \'\', source TEXT NOT NULL DEFAULT \'\')')
     if 'tag' not in {row[1] for row in c.execute('PRAGMA table_info(income_tracker_entries)')}:
         c.execute("ALTER TABLE income_tracker_entries ADD COLUMN tag TEXT NOT NULL DEFAULT ''")
@@ -104,6 +105,29 @@ def validate_income_inputs(data):
 def write_income_inputs(c,data):
     c.execute('DELETE FROM income_inputs WHERE period=?',(data['period'],))
     c.executemany('INSERT INTO income_inputs(period,account,field,amount) VALUES (?,?,?,?)',[(data['period'],account,field,amount) for account,row in data['rows'].items() for field,amount in row.items()])
+
+OCCASION_TAGS={'Holiday',"Mother's Day","Father's Day",'Halloween','Dad birthday','Meghan birthday','Julia birthday','Mom birthday','Dulce birthday','Mellisa birthday'}
+
+def read_occasion_spending(c):
+    return {'adjustments':[dict(zip(('period','tag','amount'),row)) for row in c.execute(
+        'SELECT period,tag,amount FROM occasion_spending_adjustments ORDER BY period,tag')]}
+
+def write_occasion_spending(c,data):
+    if not isinstance(data,dict) or set(data)!={'period','tag','amount'}:
+        raise ValueError('Invalid occasion spending adjustment')
+    period,tag,amount=data['period'],data['tag'],data['amount']
+    if not isinstance(period,str) or not re.fullmatch(r'\d{4}-\d{2}',period):
+        raise ValueError('Select a valid spending month')
+    datetime.strptime(period,'%Y-%m')
+    if not isinstance(tag,str) or tag not in OCCASION_TAGS:
+        raise ValueError('Select a valid occasion')
+    if isinstance(amount,bool) or not isinstance(amount,(int,float)) or not 0<=amount<1e9 or abs(amount*100-round(amount*100))>0.0001:
+        raise ValueError('Enter a non-negative amount in dollars and cents')
+    if amount==0:
+        c.execute('DELETE FROM occasion_spending_adjustments WHERE period=? AND tag=?',(period,tag))
+    else:
+        c.execute('INSERT OR REPLACE INTO occasion_spending_adjustments(period,tag,amount) VALUES (?,?,?)',(period,tag,round(amount,2)))
+    return read_occasion_spending(c)
 
 def read_income_tracker(c):
     entries=[dict(zip(('id','category','description','amount','date','tag','source','budget_amount','resolved','tag_allocations'),(*row[:-2],bool(row[-2]),json.loads(row[-1]) if row[-1] else None))) for row in c.execute('SELECT id,category,description,amount,date,tag,source,budget_amount,resolved,tag_allocations FROM income_tracker_entries ORDER BY date DESC,id DESC')]
@@ -200,6 +224,19 @@ def card_cycle_for_month(month_index, source):
     start_day = int(previous_override[1][-2:]) + 1 if previous_override else closing_day + 1
     return (f'{period}-{start_day:02d}', f'{next_year:04d}-{next_month + 1:02d}-{closing_day:02d}')
 
+def subscription_budget(subscription, entries, period):
+    def key(value):
+        return re.sub(r'[^a-z0-9]', '', value.lower())
+    merchant = key(re.sub(r'\s*\([^)]*\)', '', subscription['description']))
+    start = subscription['due_date'][:7]
+    matching = [entry for entry in entries if entry['category'] == 'Spent'
+                and start <= entry['date'][:7] <= period
+                and len(merchant) > 2 and merchant in key(entry['description'])]
+    latest = max(matching, key=lambda entry: (entry['date'], entry['budget_amount'] is not None, entry['amount']), default=None)
+    if latest is not None and latest['budget_amount'] is not None:
+        return latest['budget_amount']
+    return 10 if key(subscription['description']) == 'chatgpt' else subscription['amount']
+
 # HYSA reserves are calculated from saved inputs at the snapshot date.
 def hysa_adjustment(c, record_date):
     date = datetime.strptime(record_date, '%Y-%m-%d')
@@ -219,7 +256,8 @@ def hysa_adjustment(c, record_date):
             return max(0, cents(entry['amount']) - cents(entry['budget_amount']))
         return 0
 
-    entries = [entry for entry in read_income_tracker(c)['entries']
+    tracker = read_income_tracker(c)
+    entries = [entry for entry in tracker['entries']
                if entry['category'] == 'Spent' and entry['date'] <= record_date]
     monthly = {}
     cycles = {}
@@ -241,6 +279,7 @@ def hysa_adjustment(c, record_date):
     credit = sum(row['credit_spent'] for row in monthly.values())
     mom = sum(row['mom_reimbursements'] for row in monthly.values())
     income = read_income_inputs(c)['values']
+    manual_spending=read_occasion_spending(c)['adjustments']
 
     def actual(month, account):
         row = income.get(month, {}).get(account, {})
@@ -248,7 +287,8 @@ def hysa_adjustment(c, record_date):
 
     spending = max(0, actual(period, 'Net checking'))
     gas = max(0, actual(period, 'GAS'))
-    subscriptions = max(0, actual(period, 'Subscription'))
+    subscriptions = sum(cents(subscription_budget(subscription, tracker['entries'], period)) for subscription in tracker['subscriptions']
+                        if subscription['cadence'] == 'Monthly' and subscription['due_date'][:7] <= period)
     # Income Input funding periods are calendar months, separate from the
     # spending months. Each recorded budget is released after its event month.
     funds = [
@@ -274,6 +314,7 @@ def hysa_adjustment(c, record_date):
         # Reserve only the unspent portion of the recorded budget. Purchases
         # already reduce available cash directly or through credit obligations.
         spent = sum(tag_cents(entry, tag) for entry in entries if entry['date'] >= start + '-01')
+        spent += sum(cents(row['amount']) for row in manual_spending if row['tag']==tag and start<=row['period']<=period)
         occasion_reserves[tag] = max(0, saved - spent) / 100
     occasions = sum(cents(value) for value in occasion_reserves.values())
     deduction = credit - mom + spending + gas + subscriptions + occasions
@@ -416,6 +457,11 @@ class Handler(SimpleHTTPRequestHandler):
             s['can_edit']=self.can_edit();return self.send_json(200,s)
         if path=='/api/income-inputs':
             with LOCK,connect() as c:return self.send_json(200,read_income_inputs(c))
+        if path=='/api/occasion-spending':
+            with LOCK,connect() as c:
+                data=read_occasion_spending(c)
+                data['can_edit']=self.can_edit()
+                return self.send_json(200,data)
         if path=='/api/income-tracker':
             with LOCK,connect() as c:data=read_income_tracker(c)
             data['can_edit']=self.can_edit();return self.send_json(200,data)
@@ -438,7 +484,7 @@ class Handler(SimpleHTTPRequestHandler):
         return super().do_GET()
     def do_PUT(self):
         path=urlsplit(self.path).path
-        if path not in ('/api/state','/api/income-inputs','/api/income-tracker','/api/net-worth','/api/trading-workspace','/api/trading-workspace/restore','/api/trading-workspace/history/clear'):return self.send_json(404,{'error':'Not found'})
+        if path not in ('/api/state','/api/income-inputs','/api/occasion-spending','/api/income-tracker','/api/net-worth','/api/trading-workspace','/api/trading-workspace/restore','/api/trading-workspace/history/clear'):return self.send_json(404,{'error':'Not found'})
         if not self.protected():return self.send_json(401,{'error':'Sign in is required'})
         if not self.csrf_valid():return self.send_json(403,{'error':'Invalid security token'})
         if not self.can_edit():return self.send_json(403,{'error':'Editing is not allowed from this connection'})
@@ -451,6 +497,11 @@ class Handler(SimpleHTTPRequestHandler):
                 with LOCK,connect() as c:
                     write_income_inputs(c,data)
                     return self.send_json(200,{'updated_at':now()})
+            if path=='/api/occasion-spending':
+                with LOCK,connect() as c:
+                    result=write_occasion_spending(c,data)
+                    result['can_edit']=True
+                    return self.send_json(200,result)
             if path=='/api/income-tracker':
                 validate_income_tracker(data)
                 with LOCK,connect() as c:
